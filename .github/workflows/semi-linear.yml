@@ -1,0 +1,28 @@
+name: Semi-linear history
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  semi-linear:
+    name: semi-linear
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # Being up to date with main is enforced by the "Protect main" ruleset.
+      - name: Reject merge commits in the branch
+        run: |
+          merges=$(git log --merges --oneline origin/main..HEAD)
+          if [ -n "$merges" ]; then
+            echo "::error::Branch contains merge commits; rebase it onto main instead."
+            echo "$merges"
+            exit 1
+          fi
