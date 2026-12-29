@@ -1,0 +1,40 @@
+--- a/src/edits.rs	2026-12-29 10:31:26.124190282 +0100
++++ b/src/edits.rs	2026-12-29 10:31:26.249472081 +0100
+@@ -40,6 +40,8 @@
+ #[derive(Clone)]
+ pub(crate) struct WryQueue {
+     inner: Rc<RefCell<WryQueueInner>>,
++    // Read from WebView threads, so it must stay outside the RefCell
++    location: WebviewWebsocketLocation,
+ }
+ 
+ impl WryQueue {
+@@ -95,7 +97,7 @@
+     pub(crate) fn edits_path(&self) -> String {
+         let WebviewWebsocketLocation {
+             webview_id, server, ..
+-        } = &self.inner.borrow().location;
++        } = &self.location;
+         let server = server.lock().unwrap();
+         let port = server.port;
+         let key = &server.client_key;
+@@ -105,7 +107,7 @@
+ 
+     /// Get the key the client should expect from the server when connecting to the websocket.
+     pub(crate) fn required_server_key(&self) -> String {
+-        let server = &self.inner.borrow().location.server;
++        let server = &self.location.server;
+         let server = server.lock().unwrap();
+         encode_key_string(&server.server_key)
+     }
+@@ -382,6 +384,10 @@
+         let server = self.current_location.clone();
+         let server_location = self.server_location.clone();
+         WryQueue {
++            location: WebviewWebsocketLocation {
++                webview_id,
++                server: server.clone(),
++            },
+             inner: Rc::new(RefCell::new(WryQueueInner {
+                 server_location_changed: server_location.clone(),
+                 server_location_changed_future: owned_notify_future(server_location),

@@ -1,0 +1,103 @@
+# PROTOTYPE, never merge: builds the throwaway UI prototypes and checks them on an emulator.
+name: Prototype
+
+on:
+  push:
+    branches: ["prototype/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dioxus:
+    name: dioxus ${{ matrix.variant }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [stock, patched, nonet]
+    defaults:
+      run:
+        working-directory: prototypes/dioxus
+    env:
+      DX_VERSION: 0.7.12
+      CARGO_TERM_COLOR: never
+      FEATURES: ${{ matrix.variant != 'stock' && '--features patched' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            prototypes/dioxus/target
+            !prototypes/dioxus/target/dx
+          key: dioxus-${{ matrix.variant }}-${{ hashFiles('prototypes/dioxus/Cargo.toml', 'prototypes/dioxus/src/**', 'prototypes/dioxus/patches/**') }}
+          restore-keys: dioxus-${{ matrix.variant }}-
+      # One throwaway debug key per cache, so a newer APK can update an older one
+      - uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: prototype-debug-keystore-${{ matrix.variant }}
+      - name: Install dx
+        working-directory: /tmp
+        run: |
+          base=https://github.com/DioxusLabs/dioxus/releases/download/v$DX_VERSION/dx-x86_64-unknown-linux-gnu
+          curl -sSfL "$base.tar.gz" -o dx.tar.gz
+          mkdir dx && tar xzf dx.tar.gz -C dx
+          find dx -name dx -type f -exec install -m755 {} "$HOME/.cargo/bin/dx" \;
+          dx --version
+      - name: Set up the toolchain
+        run: |
+          rustup target add aarch64-linux-android x86_64-linux-android
+          # NDK 28 or newer aligns to 16 KB pages by default
+          ndk=$(ls -d "$ANDROID_HOME"/ndk/29.* | tail -1)
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - name: Prepare the variant
+        run: ./variant.sh ${{ matrix.variant }}
+      - name: Build
+        run: |
+          mkdir -p apk
+          for target in x86_64-linux-android aarch64-linux-android; do
+            rm -rf target/dx
+            dx build --android --release --target $target $FEATURES --verbose
+            find target/dx -name '*.apk'
+            cp "$(find target/dx -name '*.apk' | head -1)" "apk/keepscore-${{ matrix.variant }}-${target%%-*}.apk"
+          done
+          ls -l apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)/aapt2" dump badging apk/*aarch64.apk | head -20
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-dioxus-${{ matrix.variant }}
+          path: prototypes/dioxus/apk/*aarch64.apk
+          if-no-files-found: error
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check on Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          working-directory: prototypes/dioxus
+          script: python3 ci/device_checks.py ${{ matrix.variant }} apk/keepscore-${{ matrix.variant }}-x86_64.apk
+      - name: Summary
+        if: always()
+        run: cat results/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: results-dioxus-${{ matrix.variant }}
+          path: prototypes/dioxus/results
