@@ -1,12 +1,16 @@
 // PROTOTYPE. Works around DioxusLabs/dioxus#5155, #6303 and #5885.
 package dev.dioxus.main
 
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Process
+import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 typealias BuildConfig = @APP_ID@.BuildConfig
@@ -32,6 +36,7 @@ class MainActivity : WryActivity() {
             }
         })
 
+        colourSystemBars(resources.configuration)
         // Target API 36 always draws edge to edge.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
             val bars = insets.getInsets(
@@ -41,6 +46,22 @@ class MainActivity : WryActivity() {
             )
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        colourSystemBars(newConfig)
+    }
+
+    private fun colourSystemBars(config: Configuration) {
+        val night = config.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        // Same colours as --bg in the CSS
+        findViewById<View>(android.R.id.content)
+            .setBackgroundColor(if (night) Color.rgb(0x13, 0x13, 0x18) else Color.WHITE)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
         }
     }
 

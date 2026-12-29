@@ -16,7 +16,8 @@ GROUPS = {
     "launch": ["First launch", "Cold starts"],
     "install": ["Fresh install starts"],
     "back": ["Back button", "Back gesture", "Back leaves app without crash"],
-    "config": ["Rotation", "Dark mode toggle", "Font size change", "Display size change", "Window resize"],
+    "config": ["Rotation", "Dark mode toggle", "Font size change", "Display size change", "Window resize",
+               "Theme colour change", "Language change"],
     "data": ["Restore after force stop", "Restore after background kill", "Background and return",
              "Screen off and on", "Screen stays awake", "Text entry"],
 }
@@ -225,6 +226,11 @@ check("Dark mode toggle")(config_change("cmd uimode night yes", "cmd uimode nigh
 check("Font size change")(config_change("settings put system font_scale 1.3", "settings put system font_scale 1.0"))
 check("Display size change")(config_change("wm density 500", "wm density reset"))
 check("Window resize")(config_change("wm size 1080x1600", "wm size reset"))
+# What Android does when the wallpaper or the theme colours change
+THEME = """settings put secure theme_customization_overlay_packages '{{"android.theme.customization.system_palette":"{0}","android.theme.customization.accent_color":"{0}","android.theme.customization.color_source":"preset"}}'"""
+check("Theme colour change")(config_change(THEME.format("B3261E"), THEME.format("006D3B")))
+check("Language change")(config_change(f"cmd locale set-app-locales {APP} --locales fr-FR",
+                                        f"cmd locale set-app-locales {APP} --locales en-US"))
 
 
 @check("Restore after force stop")
