@@ -1,6 +1,6 @@
 """PROTOTYPE. Runs the checklist of the ticket on a connected emulator or phone.
 
-Usage: device_checks.py VARIANT APK. Writes results/report.md, screenshots and logs.
+Usage: device_checks.py VARIANT APK [GROUP]. Without a group, runs them all. Writes results/report.md, screenshots and logs.
 It records what happens; a failed check is a finding, so it never fails the build.
 """
 import re
@@ -11,6 +11,15 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 variant, apk = sys.argv[1:3]
+only = sys.argv[3] if len(sys.argv) > 3 else None
+GROUPS = {
+    "launch": ["First launch", "Cold starts"],
+    "install": ["Fresh install starts"],
+    "back": ["Back button", "Back gesture", "Back leaves app without crash"],
+    "config": ["Rotation", "Dark mode toggle", "Font size change", "Display size change", "Window resize"],
+    "data": ["Restore after force stop", "Restore after background kill", "Background and return",
+             "Screen off and on", "Screen stays awake", "Text entry"],
+}
 APP = f"dev.keepscore.prototype.{variant}"
 ACTIVITY = f"{APP}/dev.dioxus.main.MainActivity"
 OUT = Path("results")
@@ -81,7 +90,9 @@ def front():
 
 def crashes():
     log = adb("logcat", "-d", "-b", "main,crash,system")
-    return [l for l in log.splitlines() if re.search(r"Fatal signal|FATAL EXCEPTION|panicked at", l)]
+    # The uiautomator tool itself sometimes crashes
+    return [l for l in log.splitlines()
+            if re.search(r"Fatal signal|FATAL EXCEPTION|panicked at", l) and "UiAutomation" not in l]
 
 
 def clear_log():
@@ -105,7 +116,11 @@ def fresh():
 
 
 def check(name):
+    assert any(name in names for names in GROUPS.values()), name
+
     def run(function):
+        if only and name not in GROUPS[only]:
+            return
         try:
             clear_log()
             ok, detail = function()
@@ -295,7 +310,7 @@ def _():
 
 webview = re.search(r"Current WebView package.*", sh("dumpsys webviewupdate"))
 lines = [
-    f"## {variant}", "",
+    f"## {variant} {only or 'all'}", "",
     f"Android {sh('getprop ro.build.version.release').strip()} (API {sh('getprop ro.build.version.sdk').strip()}), "
     f"{webview.group(0).strip() if webview else 'WebView version unknown'}, "
     f"APK {Path(apk).stat().st_size / 1e6:.1f} MB", "",

@@ -13,14 +13,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  dioxus:
-    name: dioxus ${{ matrix.variant }}
+  build:
+    name: build ${{ matrix.variant }} ${{ matrix.arch }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         variant: [stock, patched, nonet]
+        arch: [x86_64, aarch64]
     defaults:
       run:
         working-directory: prototypes/dioxus
@@ -38,13 +39,13 @@ jobs:
             ~/.cargo/registry
             prototypes/dioxus/target
             !prototypes/dioxus/target/dx
-          key: dioxus-${{ matrix.variant }}-${{ hashFiles('prototypes/dioxus/Cargo.toml', 'prototypes/dioxus/src/**', 'prototypes/dioxus/patches/**') }}
-          restore-keys: dioxus-${{ matrix.variant }}-
+          key: dioxus-${{ matrix.variant }}-${{ matrix.arch }}-${{ hashFiles('prototypes/dioxus/Cargo.toml', 'prototypes/dioxus/src/**', 'prototypes/dioxus/patches/**') }}
+          restore-keys: dioxus-${{ matrix.variant }}-${{ matrix.arch }}-
       # One throwaway debug key per cache, so a newer APK can update an older one
       - uses: actions/cache@v6
         with:
           path: ~/.android/debug.keystore
-          key: prototype-debug-keystore-${{ matrix.variant }}
+          key: prototype-debug-keystore-${{ matrix.variant }}-${{ matrix.arch }}
       - name: Install dx
         working-directory: /tmp
         run: |
@@ -55,7 +56,7 @@ jobs:
           dx --version
       - name: Set up the toolchain
         run: |
-          rustup target add aarch64-linux-android x86_64-linux-android
+          rustup target add ${{ matrix.arch }}-linux-android
           # NDK 28 or newer aligns to 16 KB pages by default
           ndk=$(ls -d "$ANDROID_HOME"/ndk/29.* | tail -1)
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
@@ -65,19 +66,38 @@ jobs:
       - name: Build
         run: |
           mkdir -p apk
-          for target in x86_64-linux-android aarch64-linux-android; do
-            rm -rf target/dx
-            dx build --android --release --target $target $FEATURES --verbose
-            find target/dx -name '*.apk'
-            cp "$(find target/dx -name '*.apk' | head -1)" "apk/keepscore-${{ matrix.variant }}-${target%%-*}.apk"
-          done
+          dx build --android --release --target ${{ matrix.arch }}-linux-android $FEATURES --verbose
+          cp "$(find target/dx -name '*.apk' | head -1)" apk/keepscore-${{ matrix.variant }}-${{ matrix.arch }}.apk
           ls -l apk
-          "$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)/aapt2" dump badging apk/*aarch64.apk | head -20
+          "$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)/aapt2" dump badging apk/*.apk | head -20
       - uses: actions/upload-artifact@v7
         with:
-          name: apk-dioxus-${{ matrix.variant }}
-          path: prototypes/dioxus/apk/*aarch64.apk
+          name: apk-dioxus-${{ matrix.variant }}-${{ matrix.arch }}
+          path: prototypes/dioxus/apk/*.apk
           if-no-files-found: error
+
+  check:
+    name: check ${{ matrix.variant }} ${{ matrix.group }}
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [stock, patched, nonet]
+        group: [launch, install, back, config, data]
+    defaults:
+      run:
+        working-directory: prototypes/dioxus
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk-dioxus-${{ matrix.variant }}-x86_64
+          path: prototypes/dioxus/apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -92,12 +112,12 @@ jobs:
           profile: pixel_6
           disable-animations: true
           working-directory: prototypes/dioxus
-          script: python3 ci/device_checks.py ${{ matrix.variant }} apk/keepscore-${{ matrix.variant }}-x86_64.apk
+          script: python3 ci/device_checks.py ${{ matrix.variant }} apk/keepscore-${{ matrix.variant }}-x86_64.apk ${{ matrix.group }}
       - name: Summary
         if: always()
         run: cat results/report.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: results-dioxus-${{ matrix.variant }}
+          name: results-dioxus-${{ matrix.variant }}-${{ matrix.group }}
           path: prototypes/dioxus/results
