@@ -116,7 +116,7 @@ enum Route {
 #[cfg(feature = "patched")]
 #[component]
 fn App() -> Element {
-    use dioxus::history::History;
+    use dioxus::{history::History, router::components::HistoryProvider};
     let history = web_view_history::use_web_view_history();
     rsx! {
         style { dangerous_inner_html: CSS }
