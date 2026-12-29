@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Process
+import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
@@ -31,6 +32,8 @@ class MainActivity : WryActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val view = webView
+                val list = view?.copyBackForwardList()
+                Log.i("PROTOTYPE", "back canGoBack=${view?.canGoBack()} index=${list?.currentIndex} size=${list?.size}")
                 // Leaving through moveTaskToBack avoids the crash when the activity is destroyed.
                 if (view != null && view.canGoBack()) view.goBack() else moveTaskToBack(true)
             }
@@ -66,6 +69,7 @@ class MainActivity : WryActivity() {
     }
 
     override fun onDestroy() {
+        Log.i("PROTOTYPE", "destroy finishing=$isFinishing changing=$isChangingConfigurations")
         // tao calls process::exit once the activity is destroyed, which aborts. Every score is
         // already on disk, so end the process first.
         if (!isChangingConfigurations) Process.killProcess(Process.myPid())

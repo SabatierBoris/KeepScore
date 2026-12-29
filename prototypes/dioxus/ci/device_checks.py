@@ -100,6 +100,10 @@ def clear_log():
     adb("logcat", "-c")
 
 
+def save_log(name):
+    (OUT / f"{name}.log").write_text(adb("logcat", "-d", "-b", "main,crash,system,events"))
+
+
 def shot(name):
     data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
     (OUT / f"{name}.png").write_bytes(data)
@@ -132,7 +136,8 @@ def check(name):
         found = crashes()
         if found:
             detail += f"; {len(found)} crash lines, first: `{found[0].strip()[-160:]}`"
-            (OUT / f"{slug}.log").write_text(adb("logcat", "-d", "-b", "main,crash"))
+        if found or not ok:
+            save_log(slug)
         rows.append((name, ok, detail))
         print("PASS" if ok else "FAIL", name, "-", detail, flush=True)
     return run
@@ -162,7 +167,7 @@ def config_change(command, undo):
 def launches(count, reinstall):
     def run():
         bad = 0
-        for _ in range(count):
+        for index in range(count):
             if reinstall:
                 adb("uninstall", APP)
                 adb("install", apk)
@@ -170,6 +175,8 @@ def launches(count, reinstall):
             sh(f"am force-stop {APP}")
             if not start(12) or crashes():
                 bad += 1
+                shot(f"bad-launch-{index}")
+                save_log(f"bad-launch-{index}")
         return bad == 0, f"{bad} of {count} launches failed"
     return run
 

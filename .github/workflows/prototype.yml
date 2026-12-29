@@ -77,7 +77,7 @@ jobs:
           if-no-files-found: error
 
   check:
-    name: check ${{ matrix.variant }} ${{ matrix.group }} API ${{ matrix.api }}
+    name: check ${{ matrix.variant }} ${{ matrix.group }} API ${{ matrix.api }} ${{ matrix.try }}
     needs: build
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
@@ -88,11 +88,17 @@ jobs:
         variant: [stock, patched]
         group: [launch, install, back, config, data]
         api: [36]
+        try: [1]
         include:
-          - {variant: patched, group: launch, api: 34}
-          - {variant: patched, group: back, api: 34}
-          - {variant: patched, group: config, api: 34}
-          - {variant: patched, group: data, api: 34}
+          - {variant: patched, group: launch, api: 34, try: 1}
+          - {variant: patched, group: launch, api: 34, try: 2}
+          - {variant: patched, group: back, api: 34, try: 1}
+          - {variant: patched, group: back, api: 34, try: 2}
+          - {variant: patched, group: data, api: 34, try: 1}
+          - {variant: patched, group: data, api: 34, try: 2}
+          - {variant: patched, group: config, api: 34, try: 1}
+          - {variant: stock, group: launch, api: 34, try: 1}
+          - {variant: stock, group: data, api: 34, try: 1}
     defaults:
       run:
         working-directory: prototypes/dioxus
@@ -125,5 +131,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: results-dioxus-${{ matrix.variant }}-${{ matrix.group }}-${{ matrix.api }}
+          name: results-dioxus-${{ matrix.variant }}-${{ matrix.group }}-${{ matrix.api }}-${{ matrix.try || 1 }}
           path: prototypes/dioxus/results
