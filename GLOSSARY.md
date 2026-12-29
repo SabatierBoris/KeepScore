@@ -15,6 +15,9 @@ _Avoid_: Game, session, party
 **Free scoring**:
 A Match mode in which any player's score can change at any time.
 
+**Entry**:
+One change to one player's Total in Free scoring.
+
 **Round scoring**:
 A Match mode in which scores are entered Round by Round.
 
