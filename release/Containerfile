@@ -1,0 +1,37 @@
+# Builds the unsigned release APK with fixed tool versions, so that anyone gets the same file.
+# From the repository root:
+#
+#   podman build --file release/Containerfile --output build .
+#
+# With Docker, replace podman by docker. The APK is then in build/.
+FROM docker.io/library/eclipse-temurin:21.0.13_9-jdk-noble@sha256:bc12ebd88ffa6dda0092940e179365b05aef8d813b867f9df5a1f168c9a44feb AS build
+
+# These only compile build scripts, which do not end up in the APK
+RUN apt-get update && apt-get install --yes --no-install-recommends build-essential git python3 unzip
+
+ENV ANDROID_HOME=/opt/android \
+    ANDROID_NDK_HOME=/opt/android/ndk/29.0.14206865
+RUN curl -sSfLo /tmp/tools.zip https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip \
+    && echo "004febf4fc1c08a429c3a8bb9811ce5b48c69652  /tmp/tools.zip" | sha1sum --check \
+    && unzip -q /tmp/tools.zip -d /opt/tools \
+    && rm /tmp/tools.zip \
+    && yes | /opt/tools/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_HOME \
+        "platforms;android-36" "build-tools;34.0.0" "build-tools;36.0.0" "ndk;29.0.14206865" > /dev/null
+
+ENV PATH=/root/.cargo/bin:$PATH
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal \
+    --default-toolchain 1.101.0 --target aarch64-linux-android
+
+RUN curl -sSfLo /tmp/dx.tar.gz https://github.com/DioxusLabs/dioxus/releases/download/v0.7.12/dx-x86_64-unknown-linux-gnu.tar.gz \
+    && echo "3b69ca89fee16282f3486a87e5f0fa6e2eb3e44f4fc72f0ac38dae5b86a20dcb  /tmp/dx.tar.gz" | sha256sum --check \
+    && tar xzf /tmp/dx.tar.gz -C /usr/local/bin \
+    && rm /tmp/dx.tar.gz
+
+# Paths can end up in the APK, so the folder is fixed too
+WORKDIR /build
+COPY . .
+RUN dx --version | grep -wF "$(cat .dx-version)"
+RUN mkdir /out && cp "$(crates/app/android/build.sh aarch64 --release)" /out/keepscore-unsigned.apk
+
+FROM scratch
+COPY --from=build /out/ /
