@@ -7,6 +7,7 @@ use crate::navigation::Route;
 pub fn MatchList() -> Element {
     rsx! {
         h1 { "Matches" }
+        Link { to: Route::Match {}, "Open a Match" }
         Link { to: Route::About {}, "About" }
     }
 }

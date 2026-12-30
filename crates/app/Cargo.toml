@@ -7,6 +7,7 @@ publish.workspace = true
 [features]
 # No default platform, so tests build without WebKitGTK. `dx` turns on the one it targets.
 desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
 
 [dependencies]
 domain.workspace = true
@@ -15,4 +16,6 @@ dioxus.workspace = true
 
 [dev-dependencies]
 dioxus-ssr.workspace = true
+futures-util.workspace = true
 insta.workspace = true
+serde_json.workspace = true

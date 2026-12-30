@@ -63,7 +63,9 @@ dependencies = [
  "dioxus",
  "dioxus-ssr",
  "domain",
+ "futures-util",
  "insta",
+ "serde_json",
  "storage",
 ]
 

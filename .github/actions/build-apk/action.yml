@@ -1,0 +1,32 @@
+name: Build a development APK
+description: Installs dx and builds the app for one architecture
+inputs:
+  arch:
+    description: aarch64 or x86_64
+    required: true
+outputs:
+  apk:
+    description: Path of the APK
+    value: ${{ steps.build.outputs.apk }}
+runs:
+  using: composite
+  steps:
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        key: ${{ inputs.arch }}
+        # dx's Gradle project is rebuilt each time
+        cache-directories: ~/.gradle/caches
+    - name: Set up the toolchain
+      shell: bash
+      run: |
+        rustup target add ${{ inputs.arch }}-linux-android
+        dx=https://github.com/DioxusLabs/dioxus/releases/download/v$(cat .dx-version)/dx-x86_64-unknown-linux-gnu.tar.gz
+        curl -sSfL "$dx" | tar xz -C "$HOME/.cargo/bin"
+        dx --version
+        ndk=$(find "$ANDROID_HOME/ndk" -maxdepth 1 -name '29.*' | sort -V | tail -1)
+        echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+        echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+    - name: Build
+      id: build
+      shell: bash
+      run: echo "apk=$(crates/app/android/build.sh ${{ inputs.arch }})" >> "$GITHUB_OUTPUT"
