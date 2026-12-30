@@ -161,6 +161,19 @@ refused-empty-round = Saisissez d’abord au moins un score.
 refused-mode = Le mode ne peut changer que tant que la partie n’a aucun score.
 
 # Needs review
+save = Enregistrer
+# Needs review
+round-delete = Supprimer la manche
+# Needs review
+round-delete-question = Supprimer la manche { $number } ?
+# Needs review
+round-delete-explanation = Ses scores ne comptent plus et les manches suivantes sont renumérotées.
+# Needs review
+round-deleted = Manche { $number } supprimée
+# Needs review
+round-of-player = { $player }, manche { $number }
+
+# Needs review
 about-title = À propos
 
 # Needs review

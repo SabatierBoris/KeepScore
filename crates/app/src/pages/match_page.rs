@@ -55,9 +55,7 @@ fn Scoring(open: OpenMatch) -> Element {
     rsx! {
         Header { title,
             UndoButton {}
-            if mode == Mode::Free {
-                Link { to: Route::History {}, {text!("history")} }
-            }
+            Link { to: Route::History {}, {text!("history")} }
             MenuButton { name: text!("menu"), onclick: move |()| menu.set(true) }
         }
         if let Some(reason) = refusal() {
@@ -361,13 +359,9 @@ fn Card(
                     on_hold: opens("plus", false),
                 }
             }
-            if mode == Mode::Free {
-                Link { class: "latest", to: Route::History {}, aria_label: latest_label,
-                    LatestScores { latest }
-                }
-            } else {
-                div { class: "latest",
-                    LatestScores { latest }
+            Link { class: "latest", to: Route::History {}, aria_label: latest_label,
+                for score in latest {
+                    ScoreText { class: "", score }
                 }
             }
         }
@@ -391,15 +385,6 @@ fn latest_scores(
 
 fn or_dash(score: Option<Score>) -> String {
     score.map_or("–".to_string(), signed)
-}
-
-#[component]
-fn LatestScores(latest: Vec<Option<Score>>) -> Element {
-    rsx! {
-        for score in latest {
-            ScoreText { class: "", score }
-        }
-    }
 }
 
 /// The − or + of a card, which can be tapped or held.

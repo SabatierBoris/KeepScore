@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 use domain::{
-    Match, MatchId, MatchStorage, NewMatch, OpenMatch, PlayerNumber, Refusal, Saver, Score,
+    Match, MatchId, MatchStorage, NewMatch, OpenMatch, PlayerNumber, Refusal, Round, Saver, Score,
     Settings, Unreadable,
 };
 use uuid::Uuid;
@@ -140,6 +140,18 @@ impl State {
 
     pub fn close_round(&mut self) -> Result<(), Refusal> {
         self.change(|open| open.close_round(now()))
+    }
+
+    /// Corrects a closed Round, given its place in the Match.
+    pub fn correct_round(&mut self, place: usize, round: Round) -> Result<(), Refusal> {
+        self.change(|open| open.correct_round(place, round, now()))
+    }
+
+    pub fn delete_round(&mut self, place: usize) {
+        let _ = self.change(|open| {
+            open.delete_round(place, now());
+            Ok(())
+        });
     }
 
     /// Corrects an Entry, given its place in the Match.

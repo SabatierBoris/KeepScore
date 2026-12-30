@@ -408,6 +408,25 @@ def corrects_an_entry():
 
 
 @check()
+def corrects_a_round():
+    open_match()
+    tap("Menu")
+    tap("Match settings")
+    tap("Round scoring")
+    back()
+    tap("Player 1: plus 1")
+    tap("Next round, 1 of 2 Players have a score")
+    tap("History")
+    tap("Round 1")
+    tap("Player 2, no score this Round. Change it")
+    tap("7")
+    tap("OK")
+    tap("Save")
+    back()
+    see("Player 2: 7, type an amount")
+
+
+@check()
 def deletes_a_match():
     open_match()
     tap("Menu")

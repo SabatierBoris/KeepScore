@@ -1,11 +1,12 @@
 use dioxus::prelude::*;
-use domain::{HistoryLine, Match, OpenMatch, Score};
+use domain::{HistoryLine, Match, Mode, Score};
 
 use crate::{
     announcer::Announcer,
     components::{Header, UndoButton, use_open_match},
     i18n::{number, text},
     keypad::{Amount, Keypad},
+    pages::round_table::RoundTable,
     platform::use_screen_awake,
     sheet::Sheet,
     state::State,
@@ -15,25 +16,28 @@ use crate::{
 /// Every score of the open Match, to correct or delete them.
 #[component]
 pub fn History() -> Element {
+    use_screen_awake();
     let open_match = use_open_match();
     rsx! {
+        Header { title: text!("history"),
+            UndoButton {}
+        }
         if let Some(open) = open_match {
-            Entries { open }
+            if open.current().settings().mode == Mode::Rounds {
+                RoundTable { current: open.current().clone() }
+            } else {
+                Entries { current: open.current().clone() }
+            }
         }
     }
 }
 
 #[component]
-fn Entries(open: OpenMatch) -> Element {
-    use_screen_awake();
+fn Entries(current: Match) -> Element {
     let mut correcting = use_signal(|| None::<HistoryLine>);
-    let current = open.current();
     let history = current.history();
 
     rsx! {
-        Header { title: text!("history"),
-            UndoButton {}
-        }
         if history.is_empty() {
             p { class: "empty", {text!("history-empty")} }
         }
@@ -46,7 +50,7 @@ fn Entries(open: OpenMatch) -> Element {
                             let line = line.clone();
                             move |_| correcting.set(Some(line.clone()))
                         },
-                        span { class: "name", {name_of(current, &line)} }
+                        span { class: "name", {name_of(&current, &line)} }
                         strong { {signed(line.entry.score())} }
                         span { class: "after", {number(line.total.hundredths())} }
                     }
@@ -54,7 +58,7 @@ fn Entries(open: OpenMatch) -> Element {
             }
         }
         if let Some(line) = correcting() {
-            Correction { name: name_of(current, &line), line, on_close: move |()| correcting.set(None) }
+            Correction { name: name_of(&current, &line), line, on_close: move |()| correcting.set(None) }
         }
     }
 }

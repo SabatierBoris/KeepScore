@@ -91,6 +91,13 @@ no-score = No score
 refused-empty-round = Enter at least one score first.
 refused-mode = The scoring can only change while the Match has no scores.
 
+save = Save
+round-delete = Delete Round
+round-delete-question = Delete Round { $number }?
+round-delete-explanation = Its scores no longer count, and later Rounds are renumbered.
+round-deleted = Round { $number } deleted
+round-of-player = { $player }, Round { $number }
+
 about-title = About
 
 colour-red = Red
