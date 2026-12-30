@@ -1,10 +1,44 @@
 # French, with "vous". See docs/translating.md.
 
 # Needs review
+back = Retour
+# Needs review
+menu = Menu
+# Needs review
+menu-of = Menu de { $title }
+# Needs review
+cancel = Annuler
+# Needs review
+delete = Supprimer
+# Needs review
+keep = Conserver
+# Needs review
 save-failed = Non enregistré. Vous pouvez continuer à jouer : l’application réessaiera à la prochaine modification.
 
 # Needs review
 match-list-title = Parties
+# Needs review
+match-list-in-progress = En cours
+# Needs review
+match-list-unreadable = Impossibles à ouvrir
+# Needs review
+match-list-empty = Aucune partie
+# Needs review
+match-list-empty-explanation = Commencez-en une pour compter les points. Elle est enregistrée au fur et à mesure.
+# Needs review
+match-delete = Supprimer la partie
+# Needs review
+match-delete-question = Supprimer cette partie ?
+# Needs review
+match-delete-explanation = « { $title } » et ses scores seront supprimés. Cette action est irréversible.
+# Needs review
+unreadable-title = Partie illisible
+# Needs review
+unreadable-damaged = Le fichier de cette partie est endommagé : elle ne peut pas être ouverte.
+# Needs review
+unreadable-newer = Cette partie a été enregistrée par une version plus récente de l’application. Mettez l’application à jour pour l’ouvrir.
+# Needs review
+unreadable-delete-explanation = Son fichier sera supprimé. Cette action est irréversible.
 # Needs review
 new-match-title = Nouvelle partie
 # Needs review

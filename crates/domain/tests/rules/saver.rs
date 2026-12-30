@@ -89,3 +89,18 @@ async fn a_change_to_one_match_also_saves_another_that_failed() {
     playing.saver.finish().await;
     assert_eq!(playing.storage.list().unwrap().matches.len(), 2);
 }
+
+#[tokio::test]
+async fn a_match_deleted_while_its_save_waits_stays_deleted() {
+    let mut playing = Playing::start();
+    playing.storage.pause(true);
+    playing.tap();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    playing.tap();
+    playing
+        .saver
+        .delete(playing.open.current().id().to_string());
+    playing.storage.pause(false);
+    playing.saver.finish().await;
+    assert_eq!(playing.storage.list().unwrap().matches, []);
+}

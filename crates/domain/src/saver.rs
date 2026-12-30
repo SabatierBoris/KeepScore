@@ -9,9 +9,9 @@ use tokio::{
     task::spawn_blocking,
 };
 
-use crate::{Match, MatchId, MatchStorage};
+use crate::{Match, MatchStorage};
 
-/// Saves Matches in the background, so that the screen never waits.
+/// Saves and deletes Matches in the background, so that the screen never waits.
 ///
 /// It only writes the latest version of each Match. One that could not be saved is tried again
 /// when anything else is saved.
@@ -19,8 +19,9 @@ use crate::{Match, MatchId, MatchStorage};
 pub struct Saver(Arc<Shared>);
 
 struct Shared {
-    /// The versions that are not saved yet.
-    waiting: Mutex<BTreeMap<MatchId, Match>>,
+    /// What is not done yet: the latest version of a Match, or `None` to delete it. The key is
+    /// the name the storage gives it.
+    waiting: Mutex<BTreeMap<String, Option<Match>>>,
     changed: Notify,
     status: watch::Sender<Status>,
 }
@@ -44,7 +45,16 @@ impl Saver {
     }
 
     pub fn save(&self, latest: Match) {
-        self.0.waiting.lock().unwrap().insert(latest.id(), latest);
+        self.add(latest.id().to_string(), Some(latest));
+    }
+
+    /// Deletes a Match, readable or not. `name` is the same as for [`MatchStorage::delete`].
+    pub fn delete(&self, name: String) {
+        self.add(name, None);
+    }
+
+    fn add(&self, name: String, version: Option<Match>) {
+        self.0.waiting.lock().unwrap().insert(name, version);
         self.0.status.send_modify(|status| status.working = true);
         self.0.changed.notify_one();
     }
@@ -75,7 +85,13 @@ async fn run(shared: Arc<Shared>, storage: Arc<dyn MatchStorage>) {
         let storage = storage.clone();
         let attempt = spawn_blocking(move || {
             let mut unsaved = versions;
-            unsaved.retain(|_, version| storage.save(version).is_err());
+            unsaved.retain(|name, version| {
+                let done = match version {
+                    Some(version) => storage.save(version),
+                    None => storage.delete(name),
+                };
+                done.is_err()
+            });
             unsaved
         });
         let unsaved = attempt.await.expect("a storage does not panic");

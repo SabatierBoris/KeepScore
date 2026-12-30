@@ -64,6 +64,16 @@ fn read(path: &Path, name: &str) -> Result<Match, UnreadableReason> {
 }
 
 impl MatchStorage for MatchFolder {
+    fn delete(&self, name: &str) -> Result<(), StorageError> {
+        match fs::remove_file(self.0.join(format!("{name}.json"))) {
+            // Never saved, or already deleted
+            Err(error) if error.kind() != io::ErrorKind::NotFound => {
+                Err(StorageError(error.to_string()))
+            }
+            _ => Ok(()),
+        }
+    }
+
     fn list(&self) -> Result<Listing, StorageError> {
         self.list_files()
             .map_err(|error| StorageError(error.to_string()))

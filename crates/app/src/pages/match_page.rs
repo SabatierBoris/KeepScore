@@ -4,12 +4,12 @@ use dioxus::prelude::*;
 use domain::{Entry, MERGE_TIME, OpenMatch, Player, Refusal, Score};
 
 use crate::{
-    components::Header,
+    components::{Header, MatchMenu, MenuButton},
     i18n::{number, text},
     navigation::Route,
     platform::use_screen_awake,
     state::{self, State},
-    wording::{self, player_name, signed},
+    wording::{self, match_title, player_name, signed},
 };
 
 /// How many of the latest scores a card shows, at most.
@@ -36,6 +36,7 @@ pub fn Match() -> Element {
 fn Scoring(open: OpenMatch) -> Element {
     use_screen_awake();
     use_end_of_merge();
+    let mut menu = use_signal(|| false);
     let announcement = use_signal(String::new);
     let refusal = use_signal(|| None);
     let current = open.current();
@@ -46,7 +47,9 @@ fn Scoring(open: OpenMatch) -> Element {
     };
 
     rsx! {
-        Header { title }
+        Header { title,
+            MenuButton { name: text!("menu"), onclick: move |()| menu.set(true) }
+        }
         // Assertive, so that the latest of several quick taps interrupts the earlier ones
         p { class: "spoken-only", aria_live: "assertive", {announcement} }
         if let Some(reason) = refusal() {
@@ -62,6 +65,13 @@ fn Scoring(open: OpenMatch) -> Element {
                     announcement,
                     refusal,
                 }
+            }
+        }
+        if menu() {
+            MatchMenu {
+                id: current.id(),
+                title: match_title(current),
+                on_close: move |()| menu.set(false),
             }
         }
     }
@@ -247,7 +257,7 @@ mod tests {
         app.tap("Alice: plus 1");
         app.press_back();
         assert!(app.last_call("keepScreenAwake").ends_with("(false)"));
-        app.tap("Alice, Player 2");
+        app.tap("Alice, Player 2 30 Dec 2026");
         assert!(app.html().contains("<strong>1</strong>"));
         assert!(app.last_call("keepScreenAwake").ends_with("(true)"));
     }

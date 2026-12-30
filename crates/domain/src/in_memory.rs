@@ -64,4 +64,15 @@ impl MatchStorage for InMemoryStorage {
             .insert(saved.id(), saved.clone());
         Ok(())
     }
+
+    fn delete(&self, name: &str) -> Result<(), StorageError> {
+        if self.fails.load(Ordering::SeqCst) {
+            return Err(StorageError("told to fail".to_string()));
+        }
+        let mut matches = self.matches.lock().unwrap();
+        matches.retain(|id, _| id.to_string() != name);
+        let mut unreadable = self.unreadable.lock().unwrap();
+        unreadable.retain(|unreadable| unreadable.name != name);
+        Ok(())
+    }
 }

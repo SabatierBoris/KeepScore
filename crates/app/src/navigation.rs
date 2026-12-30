@@ -6,6 +6,7 @@ use crate::{
     components::SpokenWarning,
     pages::{About, Match, MatchList, NewMatch},
     platform,
+    sheet::Sheets,
     state::State,
 };
 
@@ -33,6 +34,13 @@ impl Route {
     }
 }
 
+/// Goes up one page, whatever was shown before.
+pub fn go_back() {
+    if let Some(parent) = router().current::<Route>().parent() {
+        navigator().replace(parent);
+    }
+}
+
 /// Around every page: connects the phone's Back to the router.
 #[component]
 fn Frame() -> Element {
@@ -44,17 +52,18 @@ fn Frame() -> Element {
             navigator().replace(Route::Match {});
         }
     });
+    let sheets = Sheets::provide();
     let route = use_route::<Route>();
     // The phone handles Back itself on the first page, with its own animation for leaving.
     use_effect(use_reactive!(|route| {
-        platform::handle_back(route.parent().is_some())
+        platform::handle_back(route.parent().is_some() || sheets.any())
     }));
 
-    use_future(|| async {
+    use_future(move || async move {
         let mut presses = platform::back_presses();
         while presses.next().await {
-            if let Some(parent) = router().current::<Route>().parent() {
-                navigator().replace(parent);
+            if !sheets.close_top() {
+                go_back();
             }
         }
     });

@@ -369,6 +369,21 @@ def plays_free_scoring():
     see("0")
 
 
+@check()
+def deletes_a_match():
+    open_match()
+    tap("Menu")
+    see("Delete Match")
+    back()  # Only closes the menu
+    see("Player 1: plus 1")
+    tap("Menu")
+    tap("Delete Match")
+    tap("Delete")
+    see("No Matches yet")
+    restart()
+    see("No Matches yet")
+
+
 # --- Accessibility ---
 # Spoken names and touch target sizes go here.
 

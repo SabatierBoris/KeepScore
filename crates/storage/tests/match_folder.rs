@@ -149,3 +149,21 @@ fn a_save_that_cannot_be_written_is_an_error() {
     fs::write(folder.temporary.path().join("matches"), "in the way").unwrap();
     assert!(folder.storage.save(&played()).is_err());
 }
+
+#[test]
+fn a_match_can_be_deleted_even_if_it_is_unreadable() {
+    let folder = Folder::new();
+    folder.storage.save(&played()).unwrap();
+    fs::write(folder.temporary.path().join("matches/other.json"), "?").unwrap();
+
+    folder.storage.delete(&played().id().to_string()).unwrap();
+    assert_eq!(folder.list().matches, []);
+    assert_eq!(folder.list().unreadable.len(), 1);
+    folder.storage.delete("other").unwrap();
+    assert_eq!(folder.list(), Listing::default());
+
+    folder
+        .storage
+        .delete("other")
+        .expect("already deleted is fine");
+}

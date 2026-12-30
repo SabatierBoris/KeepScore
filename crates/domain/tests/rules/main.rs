@@ -2,6 +2,7 @@
 //! These tests only use what the app can use.
 
 mod free_scoring;
+mod match_list;
 mod new_match;
 mod ranking;
 mod restore;

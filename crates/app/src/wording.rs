@@ -20,11 +20,13 @@ pub fn default_player_name(number: u32) -> String {
 pub fn match_title(current: &Match) -> String {
     match current.game() {
         Some(game) => game.as_str().to_string(),
-        None => {
-            let names: Vec<_> = current.players().iter().map(player_name).collect();
-            names.join(", ")
-        }
+        None => player_names(current),
     }
+}
+
+pub fn player_names(current: &Match) -> String {
+    let names: Vec<_> = current.players().iter().map(player_name).collect();
+    names.join(", ")
 }
 
 /// A score with its sign, such as "+3".

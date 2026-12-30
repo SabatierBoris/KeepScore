@@ -5,6 +5,7 @@ mod i18n;
 mod navigation;
 mod pages;
 mod platform;
+mod sheet;
 mod state;
 #[cfg(test)]
 mod test_app;
