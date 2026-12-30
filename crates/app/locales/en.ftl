@@ -65,13 +65,31 @@ corrected = Corrected
 match-settings = Match settings
 rules = Rules
 rules-change = Change
-rules-highest = Highest Total wins, starts at { $start }
-rules-lowest = Lowest Total wins, starts at { $start }
+rules-highest = { $mode }, highest Total wins, starts at { $start }
+rules-lowest = { $mode }, lowest Total wins, starts at { $start }
 winner = Winner
 winner-highest = Highest Total
 winner-lowest = Lowest Total
 starting-score = Starting score
 starting-score-note = A new Starting score only applies to Players who join later.
+
+mode = Scoring
+mode-free = Free scoring
+mode-rounds = Round scoring
+round = Round { $number }
+next-round = Next round
+next-round-spoken = Next round, { $count } of { $players } Players have a score
+# Read aloud after "Next round"
+round-closed = Round { $number } closed
+# Read aloud after a change
+round-score-spoken = { $player }, { $score } this Round
+round-no-score-spoken = { $player }, no score this Round
+# $spoken is one of the two texts above
+round-score-button = { $spoken }. Change it
+round-score-title = { $player }, this Round
+no-score = No score
+refused-empty-round = Enter at least one score first.
+refused-mode = The scoring can only change while the Match has no scores.
 
 about-title = About
 

@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use domain::{Match, MatchId, Unreadable, UnreadableReason};
+use domain::{Match, MatchId, Mode, Unreadable, UnreadableReason};
 
 use crate::{
     components::{Header, MatchMenu, MenuButton},
@@ -101,6 +101,9 @@ fn Item(listed: Match, on_menu: EventHandler<(MatchId, String)>) -> Element {
                 // Without a Game, they are the title
                 if listed.game().is_some() {
                     span { {player_names(&listed)} }
+                }
+                if listed.settings().mode == Mode::Rounds {
+                    span { {text!("round", number = listed.round_number())} }
                 }
                 span { {date(listed.changed_at())} }
             }

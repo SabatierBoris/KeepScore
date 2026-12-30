@@ -117,9 +117,9 @@ rules = Règles
 # Needs review
 rules-change = Modifier
 # Needs review
-rules-highest = Le total le plus haut gagne, départ à { $start }
+rules-highest = { $mode }, le total le plus haut gagne, départ à { $start }
 # Needs review
-rules-lowest = Le total le plus bas gagne, départ à { $start }
+rules-lowest = { $mode }, le total le plus bas gagne, départ à { $start }
 # Needs review
 winner = Gagnant
 # Needs review
@@ -130,6 +130,35 @@ winner-lowest = Total le plus bas
 starting-score = Score initial
 # Needs review
 starting-score-note = Un nouveau score initial ne s’applique qu’aux joueurs qui arrivent ensuite.
+
+# Needs review
+mode = Mode de score
+# Needs review
+mode-free = Score libre
+# Needs review
+mode-rounds = Score par manches
+# Needs review
+round = Manche { $number }
+# Needs review
+next-round = Manche suivante
+# Needs review
+next-round-spoken = Manche suivante, { $count } joueurs sur { $players } ont un score
+# Needs review
+round-closed = Manche { $number } terminée
+# Needs review
+round-score-spoken = { $player }, { $score } pour cette manche
+# Needs review
+round-no-score-spoken = { $player }, pas de score pour cette manche
+# Needs review
+round-score-button = { $spoken }. Modifier
+# Needs review
+round-score-title = { $player }, cette manche
+# Needs review
+no-score = Pas de score
+# Needs review
+refused-empty-round = Saisissez d’abord au moins un score.
+# Needs review
+refused-mode = Le mode ne peut changer que tant que la partie n’a aucun score.
 
 # Needs review
 about-title = À propos

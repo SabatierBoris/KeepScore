@@ -243,6 +243,12 @@ header h1 {
     background: var(--background);
 }
 
+/* As wide as the cards, which would show on its sides */
+.cards ~ .bottom {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+}
+
 .secondary {
     background: var(--soft);
     color: var(--text);
@@ -496,6 +502,20 @@ dialog:focus-visible {
     border: 2px solid currentColor;
     border-radius: 1rem;
     font-weight: 600;
+}
+
+.round-score {
+    padding: 0;
+    color: var(--dim);
+}
+
+.next-round span:last-child {
+    white-space: nowrap;
+}
+
+.next-round {
+    justify-content: center;
+    gap: 0.75rem;
 }
 
 .positive {
