@@ -86,6 +86,31 @@ fn a_score_is_limited_on_both_sides() {
     );
 }
 
+#[test]
+fn a_typed_amount_never_merges() {
+    let mut open = match_of(2);
+    let alice = player(&open, 0);
+    open.tap(alice, score(1), NOW).unwrap();
+    open.add(alice, score(20), NOW).unwrap();
+    assert!(open.merging(NOW).is_none());
+    open.add(alice, score(20), NOW).unwrap();
+    open.tap(alice, score(1), NOW).unwrap();
+    assert_eq!(entries(&open), [(0, 1.0), (0, 20.0), (0, 20.0), (0, 1.0)]);
+    assert_eq!(open.last_changed(), Some(alice));
+}
+
+#[test]
+fn a_typed_0_is_refused() {
+    let mut open = match_of(2);
+    let before = open.clone();
+    let alice = player(&open, 0);
+    assert_eq!(
+        open.add(alice, Score::ZERO, NOW),
+        Err(Refusal::NothingToAdd)
+    );
+    assert_eq!(open, before);
+}
+
 proptest! {
     #[test]
     fn a_total_is_the_sum_of_the_scores(

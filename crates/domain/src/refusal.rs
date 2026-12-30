@@ -5,4 +5,6 @@ pub enum Refusal {
     TooManyPlayers,
     NameTooLong,
     ScoreBeyondLimit,
+    /// A typed 0 would leave an Entry that changes nothing.
+    NothingToAdd,
 }

@@ -184,10 +184,10 @@ def finds_the_match_after_a_forced_stop():
     tap("Player 1: plus 1")
     time.sleep(1)  # At most the last instant may be lost
     restart("Match")
-    see("2")
+    see("Player 1: 2, type an amount")
     tap("Player 1: plus 1")
     see("+1")  # A new Entry
-    see("3")
+    see("Player 1: 3, type an amount")
     back()
     see(HOME)
 
@@ -362,11 +362,15 @@ def plays_free_scoring():
     tap("Player 1: plus 1")
     tap("Player 1: plus 1")
     see("+2")  # The bubble
-    see("2")
+    see("Player 1: 2, type an amount")
     tap("Player 2: minus 1")
-    see("-1")
-    tap("Player 2: plus 1")
-    see("0")
+    see("Player 2: -1, type an amount")
+    tap("Player 1: plus 1", hold_ms=800)
+    tap("1")
+    tap("+10")
+    see("+11")
+    tap("OK")
+    see("Player 1: 13, type an amount")
 
 
 @check()

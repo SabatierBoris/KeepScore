@@ -5,9 +5,13 @@ back = Retour
 # Needs review
 menu = Menu
 # Needs review
+close = Fermer
+# Needs review
 menu-of = Menu de { $title }
 # Needs review
 cancel = Annuler
+# Needs review
+ok = OK
 # Needs review
 delete = Supprimer
 # Needs review
@@ -59,6 +63,8 @@ refused-player-count = Une partie compte de { $least } à { $most } joueurs.
 refused-name-length = Un nom compte { $most } caractères au maximum.
 # Needs review
 refused-score = Un score est compris entre { $least } et { $most }.
+# Needs review
+refused-zero = Saisissez un montant différent de 0.
 
 # Needs review
 match-title = Partie
@@ -70,6 +76,16 @@ last-changed = Dernier score modifié
 minus-one = { $player } : moins 1
 # Needs review
 plus-one = { $player } : plus 1
+# Needs review
+total-button = { $player } : { $total }, saisir un montant
+# Needs review
+popup-add = Ajouter à { $player }
+# Needs review
+popup-subtract = Retirer à { $player }
+# Needs review
+keypad-delete = Effacer la dernière touche
+# Needs review
+keypad-sign = Passer de l’ajout au retrait, ou l’inverse
 # Needs review
 latest-scores = Derniers scores de { $player }
 # Needs review

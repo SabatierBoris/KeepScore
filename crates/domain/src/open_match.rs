@@ -69,4 +69,16 @@ impl OpenMatch {
         self.current.changed_at = now;
         Ok(())
     }
+
+    /// Adds a typed amount to a Player's Total. It is always an Entry of its own.
+    pub fn add(&mut self, player: PlayerNumber, score: Score, now: Time) -> Result<(), Refusal> {
+        if score == Score::ZERO {
+            return Err(Refusal::NothingToAdd);
+        }
+        self.current.entries.push(Entry { player, score });
+        self.current.changed_at = now;
+        self.merging_since = None;
+        self.last_changed = Some(player);
+        Ok(())
+    }
 }

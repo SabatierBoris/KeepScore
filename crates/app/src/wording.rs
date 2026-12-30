@@ -45,6 +45,7 @@ pub fn refusal(refusal: Refusal) -> String {
         Refusal::NameTooLong => {
             text!("refused-name-length", most = domain::Name::MAX_CHARACTERS)
         }
+        Refusal::NothingToAdd => text!("refused-zero"),
         Refusal::ScoreBeyondLimit => text!(
             "refused-score",
             least = number(-Score::LIMIT),

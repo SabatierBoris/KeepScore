@@ -6,11 +6,19 @@ use domain::{Entry, MERGE_TIME, OpenMatch, Player, Refusal, Score};
 use crate::{
     components::{Header, MatchMenu, MenuButton},
     i18n::{number, text},
+    keypad::{Amount, Keypad},
     navigation::Route,
     platform::use_screen_awake,
+    sheet::Sheet,
     state::{self, State},
     wording::{self, match_title, player_name, signed},
 };
+
+/// How long − or + is held to type an amount, in milliseconds. As long as Android's long press.
+const HOLD_TIME: u64 = 500;
+
+/// The amounts that one tap adds in the popup.
+const PRESETS: [i64; 4] = [1, 5, 10, 20];
 
 /// How many of the latest scores a card shows, at most.
 const LATEST_SCORES: usize = 6;
@@ -37,6 +45,7 @@ fn Scoring(open: OpenMatch) -> Element {
     use_screen_awake();
     use_end_of_merge();
     let mut menu = use_signal(|| false);
+    let mut popup = use_signal(|| None::<Popup>);
     let announcement = use_signal(String::new);
     let refusal = use_signal(|| None);
     let current = open.current();
@@ -64,7 +73,17 @@ fn Scoring(open: OpenMatch) -> Element {
                     merging: merging.clone(),
                     announcement,
                     refusal,
+                    popup,
                 }
+            }
+        }
+        if let Some(Popup { player, subtract, opener }) = popup() {
+            AmountPopup {
+                player,
+                subtract,
+                opener,
+                announcement,
+                on_close: move |()| popup.set(None),
             }
         }
         if menu() {
@@ -94,6 +113,83 @@ fn use_end_of_merge() {
     end.read();
 }
 
+/// The popup to type an amount for a Player.
+#[derive(Clone, PartialEq)]
+struct Popup {
+    player: Player,
+    subtract: bool,
+    /// The ID of the button that opened it.
+    opener: String,
+}
+
+#[component]
+fn AmountPopup(
+    player: Player,
+    subtract: bool,
+    opener: String,
+    announcement: Signal<String>,
+    on_close: EventHandler,
+) -> Element {
+    let mut state = State::get();
+    let mut amount = use_signal(|| Amount::empty(subtract));
+    let mut refusal = use_signal(|| None);
+    let name = player_name(&player);
+    let title = if amount.read().negative {
+        text!("popup-subtract", player = name)
+    } else {
+        text!("popup-add", player = name)
+    };
+
+    let done = move |()| {
+        let score = Score::from_hundredths(amount.read().hundredths());
+        match score.and_then(|score| state.add(player.number(), score)) {
+            Ok(()) => {
+                announcement.set(spoken_total(state, &player));
+                on_close.call(());
+            }
+            Err(reason) => refusal.set(Some(reason)),
+        }
+    };
+
+    rsx! {
+        Sheet { title, opener, on_close,
+            div { class: "popup",
+                div {
+                    output { {amount.read().text()} }
+                    if let Some(reason) = refusal() {
+                        p { role: "alert", {wording::refusal(reason)} }
+                    }
+                    div { class: "presets",
+                        for points in PRESETS {
+                            button { key: "{points}", onclick: move |_| amount.write().increase(points), "+{points}" }
+                        }
+                    }
+                }
+                Keypad {
+                    amount,
+                    action: text!("ok"),
+                    disabled: amount.read().hundredths() == 0,
+                    on_done: done,
+                }
+            }
+        }
+    }
+}
+
+/// What a screen reader says after a change, such as "Alice, 15".
+fn spoken_total(state: State, player: &Player) -> String {
+    let open_match = state.open_match();
+    let open_match = open_match.peek();
+    let total = open_match
+        .as_ref()
+        .map_or(0, |open| open.current().total(player).hundredths());
+    text!(
+        "total-spoken",
+        player = player_name(player),
+        total = number(total)
+    )
+}
+
 #[component]
 fn Card(
     open: OpenMatch,
@@ -101,6 +197,7 @@ fn Card(
     merging: Option<Entry>,
     announcement: Signal<String>,
     refusal: Signal<Option<Refusal>>,
+    popup: Signal<Option<Popup>>,
 ) -> Element {
     let mut state = State::get();
     let current = open.current();
@@ -118,26 +215,29 @@ fn Card(
         .collect();
 
     let mut tap = {
-        let name = name.clone();
         let player = player.clone();
-        move |by: Score| {
-            let result = state.tap(number_in_match, by);
-            refusal.set(result.err());
-            if let Some(open) = &*state.open_match().read()
-                && result.is_ok()
-            {
-                let total = open.current().total(&player);
-                announcement.set(text!(
-                    "total-spoken",
-                    player = name,
-                    total = number(total.hundredths())
-                ));
+        move |points: i64| {
+            let score = Score::from_hundredths(points * 100);
+            match score.and_then(|score| state.tap(number_in_match, score)) {
+                Ok(()) => {
+                    refusal.set(None);
+                    announcement.set(spoken_total(state, &player));
+                }
+                Err(reason) => refusal.set(Some(reason)),
             }
         }
     };
     let mut tap_minus = tap.clone();
-    let one = Score::from_hundredths(100).expect("1 is within the limit");
-    let minus_one = Score::from_hundredths(-100).expect("-1 is within the limit");
+    let id = |button| format!("{button}-{}", number_in_match.get());
+    let opens = |button, subtract| {
+        let opened = Popup {
+            player: player.clone(),
+            subtract,
+            opener: id(button),
+        };
+        move |()| popup.set(Some(opened.clone()))
+    };
+    let mut add = opens("total", false);
 
     rsx! {
         section { class: "card",
@@ -156,16 +256,26 @@ fn Card(
                 }
             }
             div { class: "count", style: "--width: {total_width}",
-                button {
-                    aria_label: text!("minus-one", player = name.clone()),
-                    onclick: move |_| tap_minus(minus_one),
-                    "−"
+                StepButton {
+                    id: id("minus"),
+                    name: text!("minus-one", player = name.clone()),
+                    sign: "−",
+                    on_tap: move |()| tap_minus(-1),
+                    on_hold: opens("minus", true),
                 }
-                strong { {total} }
                 button {
-                    aria_label: text!("plus-one", player = name.clone()),
-                    onclick: move |_| tap(one),
-                    "+"
+                    class: "total",
+                    id: id("total"),
+                    aria_label: text!("total-button", player = name.clone(), total = total),
+                    onclick: move |_| add(()),
+                    strong { {total.clone()} }
+                }
+                StepButton {
+                    id: id("plus"),
+                    name: text!("plus-one", player = name.clone()),
+                    sign: "+",
+                    on_tap: move |()| tap(1),
+                    on_hold: opens("plus", false),
                 }
             }
             div { class: "latest",
@@ -179,6 +289,55 @@ fn Card(
                     }
                 }
             }
+        }
+    }
+}
+
+/// The − or + of a card, which can be tapped or held.
+#[component]
+fn StepButton(
+    id: String,
+    name: String,
+    sign: &'static str,
+    on_tap: EventHandler,
+    on_hold: EventHandler,
+) -> Element {
+    let mut holding = use_signal(|| None::<dioxus::core::Task>);
+    let mut held = use_signal(|| false);
+    let mut stop = move || {
+        if let Some(task) = holding.take() {
+            task.cancel();
+        }
+    };
+
+    rsx! {
+        button {
+            class: "step",
+            id,
+            aria_label: name,
+            onpointerdown: move |_| {
+                stop();
+                held.set(false);
+                holding.set(Some(spawn(async move {
+                    tokio::time::sleep(Duration::from_millis(HOLD_TIME)).await;
+                    held.set(true);
+                    on_hold.call(());
+                })));
+            },
+            onpointerup: move |_| stop(),
+            // The page scrolls, or the finger slides away
+            onpointercancel: move |_| stop(),
+            onpointerleave: move |_| stop(),
+            // Android's own menu for a long press
+            oncontextmenu: |event| event.prevent_default(),
+            onclick: move |_| {
+                stop();
+                // Letting go after holding is not a tap
+                if !held.replace(false) {
+                    on_tap.call(());
+                }
+            },
+            {sign}
         }
     }
 }
@@ -265,6 +424,79 @@ mod tests {
     #[test]
     fn without_an_open_match_the_list_is_shown() {
         assert!(TestApp::at("/match").html().contains("<h1>Matches</h1>"));
+    }
+
+    #[test]
+    fn holding_minus_or_plus_opens_the_popup_instead_of_scoring() {
+        let mut app = free_scoring();
+        app.hold("Alice: plus 1");
+        assert!(app.html().contains("<h2>Add to Alice</h2>"));
+        app.press_back();
+        app.hold("Alice: minus 1");
+        assert!(app.html().contains("<h2>Subtract from Alice</h2>"));
+        app.press_back();
+        assert!(app.html().contains("<strong>0</strong>"));
+
+        app.tap("Alice: plus 1");
+        assert!(app.html().contains("<strong>1</strong>"));
+    }
+
+    #[test]
+    fn a_typed_amount_is_added_without_a_bubble() {
+        let mut app = free_scoring();
+        app.tap("Alice: 0, type an amount");
+        for key in ["1", "2", ".", "5", "+10", "+20"] {
+            app.tap(key);
+        }
+        insta::assert_snapshot!(app.html());
+        app.tap("OK");
+        assert!(app.html().contains("<strong>42.5</strong>"));
+        assert!(announced(&app, "Alice, 42.5"));
+        assert_eq!(bubble(&app), None);
+    }
+
+    #[test]
+    fn a_key_switches_between_adding_and_subtracting() {
+        let mut app = free_scoring();
+        app.tap("Alice: 0, type an amount");
+        app.tap("+5");
+        app.tap("Switch between adding and subtracting");
+        assert!(app.html().contains("<h2>Subtract from Alice</h2>"));
+        app.tap("OK");
+        assert!(app.html().contains("<strong>-5</strong>"));
+    }
+
+    #[test]
+    #[should_panic = "\"OK\" is disabled"]
+    fn a_typed_0_cannot_be_added() {
+        let mut app = free_scoring();
+        app.tap("Alice: 0, type an amount");
+        app.tap("OK");
+    }
+
+    #[test]
+    fn an_amount_beyond_the_limit_is_explained() {
+        let mut app = free_scoring();
+        app.tap("Alice: 0, type an amount");
+        for _ in 0..7 {
+            app.tap("9");
+        }
+        app.tap("OK");
+        assert!(
+            app.html()
+                .contains("A score is between -999,999.99 and 999,999.99.")
+        );
+        assert!(app.html().contains("<strong>0</strong>"));
+    }
+
+    #[test]
+    fn the_keypad_shows_the_separator_of_the_language() {
+        let mut app = free_scoring();
+        app.change_languages(&["fr-FR"]);
+        app.tap("Alice : 0, saisir un montant");
+        app.tap(",");
+        app.tap("5");
+        assert!(app.html().contains("<output>+0,5</output>"));
     }
 
     /// With a merging Entry, earlier scores, a shared rank and an unnamed Player.

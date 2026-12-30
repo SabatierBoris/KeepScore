@@ -3,8 +3,10 @@
 # On every page
 back = Back
 menu = Menu
+close = Close
 menu-of = Menu of { $title }
 cancel = Cancel
+ok = OK
 delete = Delete
 keep = Keep
 save-failed = Not saved. You can keep playing: the app will try again at the next change.
@@ -31,12 +33,19 @@ player-remove = Remove { $player }
 refused-player-count = A Match has { $least } to { $most } Players.
 refused-name-length = A name has up to { $most } characters.
 refused-score = A score is between { $least } and { $most }.
+refused-zero = Type an amount other than 0.
 
 match-title = Match
 rank = Rank { $rank }
 last-changed = Last changed
 minus-one = { $player }: minus 1
 plus-one = { $player }: plus 1
+# On the Total, which opens the popup
+total-button = { $player }: { $total }, type an amount
+popup-add = Add to { $player }
+popup-subtract = Subtract from { $player }
+keypad-delete = Delete the last key
+keypad-sign = Switch between adding and subtracting
 latest-scores = Latest scores of { $player }
 # Read aloud after a tap
 total-spoken = { $player }, { $total }
