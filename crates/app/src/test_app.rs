@@ -43,7 +43,14 @@ impl TestApp {
         let mut app = Self { dom, web_view };
         app.dom.rebuild_in_place();
         app.settle();
+        app.change_languages(&["en-US"]);
         app
+    }
+
+    /// Changes the languages of the phone.
+    pub fn change_languages(&mut self, tags: &[&str]) {
+        self.web_view.send("phone-languages", tags.into());
+        self.settle();
     }
 
     pub fn html(&self) -> String {
@@ -53,6 +60,11 @@ impl TestApp {
     pub fn press_back(&mut self) {
         self.web_view.send("phone-back", true.into());
         self.settle();
+    }
+
+    pub fn html_in_french(mut self) -> String {
+        self.change_languages(&["fr-FR"]);
+        self.html()
     }
 
     /// The last script that called this method of `phone`.

@@ -1,0 +1,5 @@
+---
+source: crates/app/src/pages/mod.rs
+expression: "TestApp::at(\"/match\").html_in_french()"
+---
+<h1>Partie</h1><p>Total 1 234,5</p><p>Dernière modification le 30 déc. 2026</p>

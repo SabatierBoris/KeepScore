@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use domain as _;
 use storage as _;
 
+mod i18n;
 mod navigation;
 mod pages;
 mod platform;
@@ -16,7 +17,14 @@ fn main() {
 
 #[component]
 fn App() -> Element {
+    let languages = platform::use_languages();
+
     rsx! {
-        Router::<navigation::Route> {}
+        // Nothing to show until the phone has told its languages, a moment after the launch
+        if let Some(languages) = languages() {
+            i18n::Translated { languages,
+                Router::<navigation::Route> {}
+            }
+        }
     }
 }
