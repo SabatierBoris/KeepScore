@@ -2,12 +2,13 @@
 
 Question: [What do the other screens look like, and how do you move between them?](https://github.com/SabatierBoris/KeepScore/issues/19)
 
-Three variants on one page. State lives in memory only: reloading resets it.
+Four variants on one page. State lives in memory only: reloading resets it.
 
 Open `index.html` in a browser, or from a phone on the same network:
 
     python3 -m http.server 8000 --directory prototypes/other-screens
 
+- `#d` Chosen (default): A's pages, with C's new Match form and finished Match
 - `#a` Pages: the Match list is home, each task is a page behind a menu
 - `#b` Tabs: a Match has tabs for Scores, History, Players and Match
 - `#c` Table first: opens on the current Match, other Matches in a drawer
