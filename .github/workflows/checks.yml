@@ -37,3 +37,27 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - name: Test
         run: cargo test --workspace --all-features --locked
+
+  dependencies:
+    name: dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge commit and its parents, to compare with main
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-deny@0.22.3
+      - name: Check licences
+        run: cargo deny --locked check licenses
+      # A job skipped by a path filter would leave a required check pending, so filter here.
+      - name: Check vulnerabilities if dependencies changed
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- Cargo.lock deny.toml; then
+            echo "Dependencies did not change."
+          else
+            cargo deny --locked check advisories
+          fi

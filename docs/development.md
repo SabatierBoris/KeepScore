@@ -27,7 +27,10 @@ A pull request must pass these. Without the libraries above, drop `--all-feature
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo test --workspace --all-features --locked
+cargo deny --locked check licenses advisories
 ```
+
+CI checks advisories (known vulnerabilities) only when dependencies change, and every week.
 
 Page tests compare HTML snapshots. After an intended change, review the new ones with [`cargo insta review`](https://insta.rs/docs/cli/) and commit them. CI never accepts changed snapshots.
 
