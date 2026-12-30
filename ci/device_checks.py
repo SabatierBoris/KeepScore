@@ -130,18 +130,24 @@ def screenshot(name):
 HOME = "Matches"
 
 
-def start(seconds=30):
+def start(page=HOME):
     sh(f"am start -W -n {ACTIVITY}")
-    see(HOME, seconds)
+    see(page, 30)
 
 
-def restart():
+def restart(page=HOME):
     sh(f"am force-stop {APP}")
-    start()
+    start(page)
+
+
+def clear():
+    """Forgets every Match, and leaves the app closed."""
+    sh(f"pm clear {APP}")
 
 
 def open_match():
-    restart()
+    clear()
+    start()
     tap("New Match")
     tap("Start")
     see("Match")
@@ -167,17 +173,28 @@ def survives(command, undo, title="Match", home=HOME):
 
 @check(short=True)
 def launches():
-    restart()
+    clear()
+    start()
 
 
 @check(short=True)
-def restarts_after_a_forced_stop():
+def finds_the_match_after_a_forced_stop():
     open_match()
-    restart()
+    tap("Player 1: plus 1")
+    tap("Player 1: plus 1")
+    time.sleep(1)  # At most the last instant may be lost
+    restart("Match")
+    see("2")
+    tap("Player 1: plus 1")
+    see("+1")  # A new Entry
+    see("3")
+    back()
+    see(HOME)
 
 
 @check()
 def launches_repeatedly():
+    clear()
     for _ in range(15):
         restart()
         assert not crashes()
@@ -203,7 +220,7 @@ def back_goes_up_then_leaves():
     wait_until(lambda: not in_front(), "the app is left")
     time.sleep(2)
     assert not crashes()
-    start()
+    start("Match")
 
 
 @check()
@@ -314,7 +331,7 @@ def restarts_after_android_kills_it():
     time.sleep(3)
     sh(f"am kill {APP}")
     wait_until(lambda: not pid(), "the process is gone")
-    start()
+    start("Match")
 
 
 @check()

@@ -117,6 +117,14 @@ input {
     color: var(--on-warning);
 }
 
+.banner {
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    background: var(--warning);
+    color: var(--on-warning);
+}
+
 .form {
     display: grid;
     gap: 0.5rem;

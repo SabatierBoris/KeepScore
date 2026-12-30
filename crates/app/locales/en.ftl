@@ -1,5 +1,7 @@
 # American English. See docs/translating.md.
 
+save-failed = Not saved. You can keep playing: the app will try again at the next change.
+
 match-list-title = Matches
 new-match-title = New Match
 new-match-start = Start

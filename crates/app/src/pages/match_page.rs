@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use domain::{Entry, MERGE_TIME, OpenMatch, Player, Refusal, Score};
 
 use crate::{
+    components::Header,
     i18n::{number, text},
     navigation::Route,
     platform::use_screen_awake,
@@ -39,15 +40,13 @@ fn Scoring(open: OpenMatch) -> Element {
     let refusal = use_signal(|| None);
     let current = open.current();
     let merging = open.merging(state::now()).cloned();
+    let title = match current.game() {
+        Some(game) => game.as_str().to_string(),
+        None => text!("match-title"),
+    };
 
     rsx! {
-        h1 {
-            if let Some(game) = current.game() {
-                {game.as_str()}
-            } else {
-                {text!("match-title")}
-            }
-        }
+        Header { title }
         // Assertive, so that the latest of several quick taps interrupts the earlier ones
         p { class: "spoken-only", aria_live: "assertive", {announcement} }
         if let Some(reason) = refusal() {

@@ -1,6 +1,9 @@
 # French, with "vous". See docs/translating.md.
 
 # Needs review
+save-failed = Non enregistré. Vous pouvez continuer à jouer : l’application réessaiera à la prochaine modification.
+
+# Needs review
 match-list-title = Parties
 # Needs review
 new-match-title = Nouvelle partie
