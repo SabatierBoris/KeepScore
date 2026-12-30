@@ -32,6 +32,9 @@ class MainActivity : WryActivity() {
         fun handleBack(byTheApp: Boolean) = runOnUiThread { back.isEnabled = byTheApp }
 
         @JavascriptInterface
+        fun languages(): String = resources.configuration.locales.toLanguageTags()
+
+        @JavascriptInterface
         fun keepScreenAwake(awake: Boolean) = runOnUiThread {
             val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             if (awake) window.addFlags(flag) else window.clearFlags(flag)
@@ -69,6 +72,7 @@ class MainActivity : WryActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applyConfiguration(newConfig)
+        sendEvent("phone-languages")
     }
 
     private fun applyConfiguration(config: Configuration) {

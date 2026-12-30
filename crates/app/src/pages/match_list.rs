@@ -1,13 +1,13 @@
 use dioxus::prelude::*;
 
-use crate::navigation::Route;
+use crate::{i18n::text, navigation::Route};
 
 /// Placeholder for the home page.
 #[component]
 pub fn MatchList() -> Element {
     rsx! {
-        h1 { "Matches" }
-        Link { to: Route::Match {}, "Open a Match" }
-        Link { to: Route::About {}, "About" }
+        h1 { {text!("match-list-title")} }
+        Link { to: Route::Match {}, {text!("match-list-open")} }
+        Link { to: Route::About {}, {text!("about-title")} }
     }
 }

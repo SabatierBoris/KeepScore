@@ -21,6 +21,26 @@ pub fn use_screen_awake() {
     use_drop(|| call("keepScreenAwake(false)"));
 }
 
+/// The phone's languages by preference, such as "fr-FR", kept up to date.
+pub fn use_languages() -> ReadSignal<Option<Vec<String>>> {
+    let mut languages = use_signal(|| None);
+    use_future(move || async move {
+        let mut changes = document::eval(
+            r#"
+            const send = () =>
+                dioxus.send(window.phone ? window.phone.languages().split(",") : [...navigator.languages]);
+            window.addEventListener("phone-languages", send);
+            send();
+            await new Promise(() => {});
+            "#,
+        );
+        while let Ok(list) = changes.recv::<Vec<String>>().await {
+            languages.set(Some(list));
+        }
+    });
+    languages.into()
+}
+
 /// Back presses: the phone's button or gesture, or Escape on a keyboard.
 pub fn back_presses() -> BackPresses {
     BackPresses(document::eval(

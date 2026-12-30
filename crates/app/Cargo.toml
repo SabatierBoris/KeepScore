@@ -13,9 +13,15 @@ mobile = ["dioxus/mobile"]
 domain.workspace = true
 storage.workspace = true
 dioxus.workspace = true
+dioxus-i18n.workspace = true
+icu_datetime.workspace = true
+icu_decimal.workspace = true
+icu_locale_core.workspace = true
+jiff.workspace = true
 
 [dev-dependencies]
 dioxus-ssr.workspace = true
+fluent-syntax.workspace = true
 futures-util.workspace = true
 insta.workspace = true
 serde_json.workspace = true

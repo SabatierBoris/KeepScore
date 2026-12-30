@@ -136,17 +136,17 @@ def open_match():
     see("Match")
 
 
-def survives(command, undo):
+def survives(command, undo, title="Match", home=HOME):
     """Changes the phone's configuration while a Match is open: the page and process must stay."""
     open_match()
     process = pid()
     try:
         sh(command)
         time.sleep(3)
-        see("Match")
+        see(title)
         assert pid() == process, "the app restarted"
         back()
-        see(HOME)
+        see(home)
     finally:
         sh(undo)
         time.sleep(2)
@@ -268,7 +268,8 @@ def survives_app_language():
     if int(sh("getprop ro.build.version.sdk")) < 33:
         return  # No language per app yet
     survives(f"cmd locale set-app-locales {APP} --locales fr-FR",
-             f"cmd locale set-app-locales {APP} --locales en-US")
+             f"cmd locale set-app-locales {APP} --locales en-US",
+             title="Partie", home="Parties")
 
 
 # --- Leaving and returning ---
