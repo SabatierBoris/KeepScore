@@ -1,10 +1,12 @@
 use dioxus::prelude::*;
-use domain::{Match, Name, Refusal};
+use domain::{Match, Name, Refusal, Settings};
 
 use crate::{
     components::Header,
     i18n::text,
     navigation::Route,
+    settings_fields::RulesFields,
+    sheet::Sheet,
     state::State,
     wording::{self, default_player_name},
 };
@@ -16,15 +18,18 @@ pub fn NewMatch() -> Element {
     let mut game = use_signal(String::new);
     // Each field keeps its key when an earlier one is removed
     let mut players = use_signal(|| vec![(0, String::new()), (1, String::new())]);
+    let mut rules = use_signal(Settings::default);
+    let mut changing_rules = use_signal(|| false);
     let mut refusal = use_signal(|| None);
 
-    let start =
-        move |_| match new_match(&game.read(), &players.read()).and_then(|new| state.start(new)) {
-            Ok(()) => {
-                navigator().replace(Route::Match {});
-            }
-            Err(reason) => refusal.set(Some(reason)),
-        };
+    let start = move |_| match new_match(&game.read(), &players.read(), &rules.read())
+        .and_then(|new| state.start(new))
+    {
+        Ok(()) => {
+            navigator().replace(Route::Match {});
+        }
+        Err(reason) => refusal.set(Some(reason)),
+    };
 
     rsx! {
         Header { title: text!("new-match-title") }
@@ -64,18 +69,37 @@ pub fn NewMatch() -> Element {
                 },
                 {text!("player-add")}
             }
+            button { class: "score-field", onclick: move |_| changing_rules.set(true),
+                span { {wording::rules(&rules.read())} }
+                span { class: "change", {text!("rules-change")} }
+            }
             if let Some(reason) = refusal() {
                 p { role: "alert", {wording::refusal(reason)} }
             }
             button { class: "primary", onclick: start, {text!("new-match-start")} }
         }
+        if changing_rules() {
+            Sheet { title: text!("rules"), on_close: move |()| changing_rules.set(false),
+                div { class: "form",
+                    RulesFields { settings: rules(), on_change: move |changed| rules.set(changed) }
+                    button { class: "primary", onclick: move |_| changing_rules.set(false), {text!("ok")} }
+                }
+            }
+        }
     }
 }
 
-fn new_match(game: &str, players: &[(usize, String)]) -> Result<domain::NewMatch, Refusal> {
+fn new_match(
+    game: &str,
+    players: &[(usize, String)],
+    rules: &Settings,
+) -> Result<domain::NewMatch, Refusal> {
     let players = players.iter().map(|(_, name)| Name::new(name));
     Ok(domain::NewMatch {
-        game: Name::new(game)?,
+        settings: Settings {
+            game: Name::new(game)?,
+            ..rules.clone()
+        },
         players: players.collect::<Result<_, _>>()?,
     })
 }
@@ -112,6 +136,24 @@ mod tests {
         let html = app.html();
         assert!(html.contains("<h2>Alice</h2>") && html.contains("<h2>Chloé</h2>"));
         assert!(!html.contains("<h2>Player"));
+    }
+
+    #[test]
+    fn the_rules_are_shown_in_one_line_and_can_be_changed() {
+        let mut app = TestApp::at("/new");
+        app.tap("Highest Total wins, starts at 0 Change");
+        app.tap("Lowest Total");
+        app.tap("Starting score 0");
+        app.tap("5");
+        app.tap("OK");
+        insta::assert_snapshot!(app.html());
+        app.tap("OK");
+        assert!(app.html().contains("Lowest Total wins, starts at 5"));
+        app.tap("Start");
+        app.tap("Player 1: plus 1");
+        let html = app.html();
+        assert!(html.contains("<strong>6</strong>") && html.contains("<strong>5</strong>"));
+        assert!(html.find("Rank 2") < html.find("Rank 1"));
     }
 
     #[test]

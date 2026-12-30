@@ -6,7 +6,7 @@ use std::sync::Arc;
 use dioxus::prelude::*;
 use domain::{
     Match, MatchId, MatchStorage, NewMatch, OpenMatch, PlayerNumber, Refusal, Saver, Score,
-    Unreadable,
+    Settings, Unreadable,
 };
 use uuid::Uuid;
 
@@ -139,6 +139,13 @@ impl State {
     pub fn delete_entry(&mut self, place: usize) {
         let _ = self.change(|open| {
             open.delete(place, now());
+            Ok(())
+        });
+    }
+
+    pub fn change_settings(&mut self, settings: Settings) {
+        let _ = self.change(|open| {
+            open.change_settings(settings, now());
             Ok(())
         });
     }

@@ -1,0 +1,5 @@
+---
+source: crates/app/src/pages/match_settings.rs
+expression: app.html_in_french()
+---
+<p class="spoken-only" aria-live="assertive">Player 1, 1</p><p class="spoken-only" aria-live="polite"></p><main><header><button class="icon" aria-label="Retour">‹</button><h1>Paramètres de la partie</h1></header><div class="form"><input aria-label="Jeu" placeholder="Jeu" maxlength=30 initial_value="Rummy"/><div role="radiogroup" aria-label="Gagnant"><p class="label">Gagnant</p><div class="choices"><button role="radio" aria-checked="true">Total le plus haut</button><button role="radio" aria-checked="false">Total le plus bas</button></div></div><button class="score-field"><span class="label">Score initial</span><strong>0</strong></button><p class="note">Un nouveau score initial ne s’applique qu’aux joueurs qui arrivent ensuite.</p></div></main>

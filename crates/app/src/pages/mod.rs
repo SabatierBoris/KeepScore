@@ -4,12 +4,14 @@ mod about;
 mod history;
 mod match_list;
 mod match_page;
+mod match_settings;
 mod new_match;
 
 pub use about::About;
 pub use history::History;
 pub use match_list::MatchList;
 pub use match_page::Match;
+pub use match_settings::MatchSettings;
 pub use new_match::NewMatch;
 
 #[cfg(test)]
