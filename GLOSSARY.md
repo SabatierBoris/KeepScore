@@ -36,3 +36,6 @@ A player's Starting score plus all their counted scores in a Match.
 
 **Starting score**:
 The Total a player has before any score is entered.
+
+**Backup**:
+A file holding a copy of all Matches, which can be imported to add or update Matches on a phone.
