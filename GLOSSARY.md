@@ -9,8 +9,12 @@ A title that people play, such as Carcassonne or Tarot.
 _Avoid_: Using "game" for one played session (that is a Match)
 
 **Match**:
-One played session of a Game, with its players and their scores.
+One played session, usually of a named Game, with its Players and their scores.
 _Avoid_: Game, session, party
+
+**Player**:
+Someone taking part in one Match, known only by a name or a number in that Match.
+_Avoid_: Profile, user, account
 
 **Free scoring**:
 A Match mode in which any player's score can change at any time.
