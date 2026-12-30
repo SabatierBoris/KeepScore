@@ -1,4 +1,4 @@
-use domain::{Refusal, Score};
+use domain::{OpenMatch, Refusal, Round, Score};
 use proptest::prelude::*;
 
 use crate::{NOW, match_in_rounds, player, score, totals};
@@ -79,6 +79,63 @@ fn undoing_a_close_reopens_the_round_until_the_next_change() {
     open.close_round(NOW).unwrap();
     open.tap(alice, score(1), NOW).unwrap();
     assert!(!open.can_undo());
+}
+
+/// Alice has 1, 2 then 3 in closed Rounds, and 4 in the open one.
+fn three_rounds() -> OpenMatch {
+    let mut open = match_in_rounds(2);
+    let alice = player(&open, 0);
+    for points in [1, 2, 3] {
+        open.tap(alice, score(points), NOW).unwrap();
+        open.close_round(NOW).unwrap();
+    }
+    open.tap(alice, score(4), NOW).unwrap();
+    open
+}
+
+#[test]
+fn a_closed_round_is_corrected_in_one_go_without_touching_the_open_one() {
+    let mut open = three_rounds();
+    let (alice, bruno) = (player(&open, 0), player(&open, 1));
+    let before = open.current().clone();
+    let mut round = before.rounds()[0].clone();
+    round.set(alice, None);
+    round.set(bruno, Some(score(-5)));
+    open.correct_round(0, round, NOW).unwrap();
+    assert_eq!(totals(&open), [5.0, -5.0]);
+    assert_eq!(open.current().open_round(), before.open_round());
+    assert_eq!(open.current().round_number(), 4);
+
+    open.undo(NOW);
+    assert_eq!(open.current(), &before);
+}
+
+#[test]
+fn a_corrected_round_keeps_a_score() {
+    let mut open = three_rounds();
+    let refused = open.correct_round(0, Round::default(), NOW);
+    assert_eq!(refused, Err(Refusal::EmptyRound));
+    assert_eq!(totals(&open), [6.0, 0.0]);
+}
+
+#[test]
+fn a_correction_that_changes_nothing_is_not_an_action() {
+    let mut open = three_rounds();
+    let same = open.current().rounds()[0].clone();
+    open.correct_round(0, same, NOW).unwrap();
+    assert!(!open.can_undo());
+}
+
+#[test]
+fn deleting_a_round_renumbers_the_later_ones_and_can_be_undone() {
+    let mut open = three_rounds();
+    let before = open.current().clone();
+    open.delete_round(0, NOW);
+    assert_eq!(totals(&open), [5.0, 0.0]);
+    assert_eq!(open.current().round_number(), 3);
+    assert_eq!(open.current().open_round(), before.open_round());
+    open.undo(NOW);
+    assert_eq!(open.current(), &before);
 }
 
 proptest! {

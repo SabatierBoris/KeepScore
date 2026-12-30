@@ -13,6 +13,14 @@ impl Round {
         self.scores.get(&player).copied()
     }
 
+    /// Sets a Player's score, or clears it with `None`.
+    pub fn set(&mut self, player: PlayerNumber, score: Option<Score>) {
+        match score {
+            Some(score) => self.scores.insert(player, score),
+            None => self.scores.remove(&player),
+        };
+    }
+
     /// How many Players have a score.
     pub fn count(&self) -> usize {
         self.scores.len()
