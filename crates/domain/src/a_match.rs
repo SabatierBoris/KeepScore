@@ -1,4 +1,4 @@
-use crate::{Name, Player, PlayerNumber, Refusal, Score, Total};
+use crate::{MatchId, Name, Player, PlayerNumber, Refusal, Score, Total};
 
 /// A time in milliseconds since 1970. The caller passes it in, so that tests need not wait.
 pub type Time = i64;
@@ -31,9 +31,13 @@ pub struct NewMatch {
 /// One played session, always within the rules.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Match {
+    pub(crate) id: MatchId,
     pub(crate) game: Option<Name>,
     pub(crate) players: Vec<Player>,
+    /// The number of the next Player to join: one more than the highest ever given.
+    pub(crate) next_number: u32,
     pub(crate) entries: Vec<Entry>,
+    pub(crate) created_at: Time,
     pub(crate) changed_at: Time,
 }
 
@@ -41,13 +45,14 @@ impl Match {
     pub const MIN_PLAYERS: usize = 2;
     pub const MAX_PLAYERS: usize = 16;
 
-    pub fn new(new: NewMatch, now: Time) -> Result<Self, Refusal> {
+    pub fn new(id: MatchId, new: NewMatch, now: Time) -> Result<Self, Refusal> {
         if new.players.len() < Self::MIN_PLAYERS {
             return Err(Refusal::TooFewPlayers);
         }
         if new.players.len() > Self::MAX_PLAYERS {
             return Err(Refusal::TooManyPlayers);
         }
+        let next_number = new.players.len() as u32 + 1;
         let players = (1..)
             .zip(new.players)
             .map(|(number, name)| Player {
@@ -57,11 +62,22 @@ impl Match {
             })
             .collect();
         Ok(Self {
+            id,
             game: new.game,
             players,
+            next_number,
             entries: vec![],
+            created_at: now,
             changed_at: now,
         })
+    }
+
+    pub fn id(&self) -> MatchId {
+        self.id
+    }
+
+    pub fn changed_at(&self) -> Time {
+        self.changed_at
     }
 
     pub fn game(&self) -> Option<&Name> {

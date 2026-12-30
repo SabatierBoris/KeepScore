@@ -4,5 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+# A Match storage for the tests of every crate
+in-memory = []
+
+[dependencies]
+tokio = { workspace = true, features = ["rt", "sync"] }
+
 [dev-dependencies]
+domain = { path = ".", features = ["in-memory"] }
 proptest.workspace = true
+tokio = { workspace = true, features = ["macros", "time"] }
