@@ -7,6 +7,7 @@ mod keypad;
 mod navigation;
 mod pages;
 mod platform;
+mod settings_fields;
 mod sheet;
 mod state;
 #[cfg(test)]

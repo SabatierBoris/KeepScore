@@ -7,7 +7,7 @@ fn with_players(count: usize) -> Result<Match, Refusal> {
     Match::new(
         ID.into(),
         NewMatch {
-            game: None,
+            settings: Default::default(),
             players,
         },
         NOW,

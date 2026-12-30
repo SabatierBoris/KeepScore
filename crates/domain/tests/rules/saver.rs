@@ -80,7 +80,7 @@ async fn a_change_to_one_match_also_saves_another_that_failed() {
     playing.storage.fail(false);
 
     let two = domain::NewMatch {
-        game: None,
+        settings: Default::default(),
         players: vec![None, None],
     };
     playing

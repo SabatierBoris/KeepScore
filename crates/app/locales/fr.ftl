@@ -111,6 +111,27 @@ entry-deleted = Score supprimé
 corrected = Score corrigé
 
 # Needs review
+match-settings = Paramètres de la partie
+# Needs review
+rules = Règles
+# Needs review
+rules-change = Modifier
+# Needs review
+rules-highest = Le total le plus haut gagne, départ à { $start }
+# Needs review
+rules-lowest = Le total le plus bas gagne, départ à { $start }
+# Needs review
+winner = Gagnant
+# Needs review
+winner-highest = Total le plus haut
+# Needs review
+winner-lowest = Total le plus bas
+# Needs review
+starting-score = Score initial
+# Needs review
+starting-score-note = Un nouveau score initial ne s’applique qu’aux joueurs qui arrivent ensuite.
+
+# Needs review
 about-title = À propos
 
 # Needs review

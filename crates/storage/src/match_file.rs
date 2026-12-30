@@ -1,7 +1,7 @@
 //! The format of a Match in a file. Its types are separate from the Match's, so that one can
 //! change without the other.
 
-use domain::{Match, MatchId, SavedEntry, SavedMatch, SavedPlayer, UnreadableReason};
+use domain::{Match, MatchId, SavedEntry, SavedMatch, SavedPlayer, UnreadableReason, Winner};
 use serde::{Deserialize, Serialize};
 
 use crate::envelope;
@@ -14,6 +14,9 @@ const VERSION: u32 = 1;
 struct MatchContent {
     id: String,
     game: Option<String>,
+    winner: WinnerContent,
+    /// Proposed to the Players who join later.
+    starting_score: Decimal,
     /// In milliseconds since 1970, like every time.
     created_at: i64,
     changed_at: i64,
@@ -35,6 +38,13 @@ struct PlayerContent {
 struct EntryContent {
     player: u32,
     score: Decimal,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum WinnerContent {
+    HighestTotal,
+    LowestTotal,
 }
 
 /// A number of hundredths, written as a decimal number such as `12.5`.
@@ -76,6 +86,11 @@ pub fn write(saved: &Match) -> serde_json::Result<Vec<u8>> {
     let content = MatchContent {
         id: saved.id.to_string(),
         game: saved.game,
+        winner: match saved.winner {
+            Winner::Highest => WinnerContent::HighestTotal,
+            Winner::Lowest => WinnerContent::LowestTotal,
+        },
+        starting_score: Decimal(saved.starting_score),
         created_at: saved.created_at,
         changed_at: saved.changed_at,
         next_player_number: saved.next_number,
@@ -100,6 +115,11 @@ pub fn read(file: &[u8]) -> Result<Match, UnreadableReason> {
     Match::restore(SavedMatch {
         id,
         game: content.game,
+        winner: match content.winner {
+            WinnerContent::HighestTotal => Winner::Highest,
+            WinnerContent::LowestTotal => Winner::Lowest,
+        },
+        starting_score: content.starting_score.0,
         players: players.collect(),
         next_number: content.next_player_number,
         entries: entries.collect(),

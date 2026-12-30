@@ -83,6 +83,7 @@ fn Scoring(open: OpenMatch) -> Element {
                 id: current.id(),
                 title: match_title(current),
                 on_close: move |()| menu.set(false),
+                Link { class: "item", to: Route::MatchSettings {}, {text!("match-settings")} }
             }
         }
     }

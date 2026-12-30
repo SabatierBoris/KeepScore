@@ -1,6 +1,6 @@
 use std::{cmp::Reverse, collections::BTreeMap};
 
-use crate::{MatchId, Name, Player, PlayerNumber, Refusal, Score, Total};
+use crate::{MatchId, Name, Player, PlayerNumber, Refusal, Score, Settings, Total, Winner};
 
 /// A time in milliseconds since 1970. The caller passes it in, so that tests need not wait.
 pub type Time = i64;
@@ -35,7 +35,7 @@ pub struct HistoryLine {
 /// What a new Match is made of.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NewMatch {
-    pub game: Option<Name>,
+    pub settings: Settings,
     /// The Players in table order, `None` for one without a name.
     pub players: Vec<Option<Name>>,
 }
@@ -44,7 +44,7 @@ pub struct NewMatch {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Match {
     pub(crate) id: MatchId,
-    pub(crate) game: Option<Name>,
+    pub(crate) settings: Settings,
     pub(crate) players: Vec<Player>,
     /// The number of the next Player to join: one more than the highest ever given.
     pub(crate) next_number: u32,
@@ -70,12 +70,12 @@ impl Match {
             .map(|(number, name)| Player {
                 number: PlayerNumber(number),
                 name,
-                starting_score: Score::ZERO,
+                starting_score: new.settings.starting_score,
             })
             .collect();
         Ok(Self {
             id,
-            game: new.game,
+            settings: new.settings,
             players,
             next_number,
             entries: vec![],
@@ -93,7 +93,11 @@ impl Match {
     }
 
     pub fn game(&self) -> Option<&Name> {
-        self.game.as_ref()
+        self.settings.game.as_ref()
+    }
+
+    pub fn settings(&self) -> &Settings {
+        &self.settings
     }
 
     /// Puts Matches in the order of the Match list: the last changed first.
@@ -151,10 +155,10 @@ impl Match {
     /// 1 for the best Total. Equal Totals share a rank, as in 1, 1, 3.
     pub fn rank(&self, player: &Player) -> usize {
         let total = self.total(player);
-        1 + self
-            .players
-            .iter()
-            .filter(|other| self.total(other) > total)
-            .count()
+        let better = |other: &&Player| match self.settings.winner {
+            Winner::Highest => self.total(other) > total,
+            Winner::Lowest => self.total(other) < total,
+        };
+        1 + self.players.iter().filter(better).count()
     }
 }

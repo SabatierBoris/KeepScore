@@ -384,6 +384,48 @@ dialog:focus-visible {
     display: flex;
 }
 
+.label,
+.note {
+    margin: 0;
+    color: var(--dim);
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.choices button {
+    flex: 1 1 8rem;
+    border: 1px solid var(--outline);
+    color: var(--text);
+}
+
+/* Not only a colour: the outline is thicker too */
+.choices [aria-checked="true"] {
+    border: 3px solid var(--accent);
+    background: var(--selected);
+    font-weight: 600;
+}
+
+.score-field {
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--outline);
+    border-radius: 10px;
+    color: var(--text);
+    font-weight: 400;
+    text-align: start;
+}
+
+.change {
+    color: var(--accent);
+    font-weight: 500;
+}
+
 /* Only for screen readers */
 .spoken-only {
     position: absolute;

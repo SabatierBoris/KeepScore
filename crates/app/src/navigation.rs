@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 
 use crate::{
     announcer::{Announcer, SpokenTexts},
-    pages::{About, History, Match, MatchList, NewMatch},
+    pages::{About, History, Match, MatchList, MatchSettings, NewMatch},
     platform,
     sheet::Sheets,
     state::State,
@@ -22,6 +22,8 @@ pub enum Route {
         Match {},
         #[route("/match/history")]
         History {},
+        #[route("/match/settings")]
+        MatchSettings {},
         #[route("/about")]
         About {},
 }
@@ -31,7 +33,7 @@ impl Route {
     pub fn parent(&self) -> Option<Route> {
         match self {
             Route::MatchList {} => None,
-            Route::History {} => Some(Route::Match {}),
+            Route::History {} | Route::MatchSettings {} => Some(Route::Match {}),
             Route::NewMatch {} | Route::Match {} | Route::About {} => Some(Route::MatchList {}),
         }
     }

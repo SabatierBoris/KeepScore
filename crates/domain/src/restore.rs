@@ -1,10 +1,13 @@
-use crate::{Entry, Match, MatchId, Name, Player, PlayerNumber, Score, Time};
+use crate::{Entry, Match, MatchId, Name, Player, PlayerNumber, Score, Settings, Time, Winner};
 
 /// Everything a storage keeps of a Match, in plain values that may break the rules.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SavedMatch {
     pub id: MatchId,
     pub game: Option<String>,
+    pub winner: Winner,
+    /// In hundredths, like every score.
+    pub starting_score: i64,
     pub players: Vec<SavedPlayer>,
     pub next_number: u32,
     pub entries: Vec<SavedEntry>,
@@ -16,7 +19,6 @@ pub struct SavedMatch {
 pub struct SavedPlayer {
     pub number: u32,
     pub name: Option<String>,
-    /// In hundredths, like every score.
     pub starting_score: i64,
 }
 
@@ -91,7 +93,11 @@ impl Match {
 
         Ok(Self {
             id: saved.id,
-            game: name(saved.game)?,
+            settings: Settings {
+                game: name(saved.game)?,
+                winner: saved.winner,
+                starting_score: score(saved.starting_score)?,
+            },
             entries: entries.collect::<Result<_, _>>()?,
             players,
             next_number: saved.next_number,
@@ -114,7 +120,9 @@ impl Match {
         });
         SavedMatch {
             id: self.id,
-            game: text(&self.game),
+            game: text(&self.settings.game),
+            winner: self.settings.winner,
+            starting_score: self.settings.starting_score.hundredths(),
             players: players.collect(),
             next_number: self.next_number,
             entries: entries.collect(),

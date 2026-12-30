@@ -1,6 +1,6 @@
 //! Texts about a Match that several pages show.
 
-use domain::{Match, Player, Refusal, Score};
+use domain::{Match, Player, Refusal, Score, Settings, Winner};
 
 use crate::i18n::{number, text};
 
@@ -33,6 +33,15 @@ pub fn player_names(current: &Match) -> String {
 pub fn signed(score: Score) -> String {
     let plus = if score > Score::ZERO { "+" } else { "" };
     format!("{plus}{}", number(score.hundredths()))
+}
+
+/// The rules in one line.
+pub fn rules(settings: &Settings) -> String {
+    let start = number(settings.starting_score.hundredths());
+    match settings.winner {
+        Winner::Highest => text!("rules-highest", start = start),
+        Winner::Lowest => text!("rules-lowest", start = start),
+    }
 }
 
 pub fn refusal(refusal: Refusal) -> String {

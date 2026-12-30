@@ -46,7 +46,13 @@ pub fn MenuButton(name: String, onclick: EventHandler) -> Element {
 
 /// What can be done with a Match, from the Match list or while it is open.
 #[component]
-pub fn MatchMenu(id: MatchId, title: String, on_close: EventHandler) -> Element {
+pub fn MatchMenu(
+    id: MatchId,
+    title: String,
+    on_close: EventHandler,
+    /// What only this page offers.
+    children: Element,
+) -> Element {
     let mut state = State::get();
     let mut deleting = use_signal(|| false);
 
@@ -68,6 +74,7 @@ pub fn MatchMenu(id: MatchId, title: String, on_close: EventHandler) -> Element 
                     }
                 }
             } else {
+                {children}
                 button { class: "item danger", onclick: move |_| deleting.set(true), {text!("match-delete")} }
             }
         }

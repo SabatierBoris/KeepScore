@@ -1,4 +1,4 @@
-use domain::{Match, NewMatch, OpenMatch, SavedEntry, SavedMatch, Score};
+use domain::{Match, NewMatch, OpenMatch, SavedEntry, SavedMatch, Score, Settings, Winner};
 use proptest::prelude::*;
 
 use crate::{ID, NOW, match_of, name, player, score};
@@ -52,6 +52,7 @@ fn saved_names_follow_the_rules() {
 
 #[test]
 fn saved_scores_follow_the_rules() {
+    refuses(|saved| saved.starting_score = -Score::LIMIT - 1);
     refuses(|saved| saved.players[0].starting_score = Score::LIMIT + 1);
     refuses(|saved| saved.entries[0].score = i64::MIN);
     refuses(|saved| saved.entries[0].score = 0);
@@ -74,11 +75,13 @@ proptest! {
     #[test]
     fn restore_changes_nothing(
         game in ".{0,30}",
+        winner in prop::sample::select(vec![Winner::Highest, Winner::Lowest]),
+        starting_score in -Score::LIMIT..=Score::LIMIT,
         names in prop::collection::vec(".{0,30}", 2..=16),
         taps in prop::collection::vec((0..16usize, -Score::LIMIT..=Score::LIMIT, 0..15_000i64), 0..40),
     ) {
         let players = names.iter().map(|text| name(text)).collect();
-        let new = NewMatch { game: name(&game), players };
+        let new = NewMatch { settings: Settings { game: name(&game), winner, starting_score: Score::from_hundredths(starting_score).unwrap() }, players };
         let mut open = OpenMatch::new(Match::new(ID.into(), new, NOW).unwrap());
         let mut now = NOW;
         for (place, hundredths, wait) in taps {

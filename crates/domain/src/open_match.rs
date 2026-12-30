@@ -1,4 +1,4 @@
-use crate::{Entry, Match, PlayerNumber, Refusal, Score, Time};
+use crate::{Entry, Match, PlayerNumber, Refusal, Score, Settings, Time};
 
 /// How long after a tap the next one still changes the same Entry.
 pub const MERGE_TIME: Time = 10_000;
@@ -111,6 +111,15 @@ impl OpenMatch {
         self.remember(now);
         let deleted = self.current.entries.remove(place);
         self.last_changed = Some(deleted.player);
+    }
+
+    /// Changes what was chosen about the Match. The Starting score of its Players stays.
+    pub fn change_settings(&mut self, settings: Settings, now: Time) {
+        if self.current.settings != settings {
+            self.current.settings = settings;
+            self.current.changed_at = now;
+            self.before_last = None;
+        }
     }
 
     pub fn can_undo(&self) -> bool {

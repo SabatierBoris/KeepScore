@@ -62,6 +62,17 @@ entry-delete = Delete the Entry
 entry-deleted = Entry deleted
 corrected = Corrected
 
+match-settings = Match settings
+rules = Rules
+rules-change = Change
+rules-highest = Highest Total wins, starts at { $start }
+rules-lowest = Lowest Total wins, starts at { $start }
+winner = Winner
+winner-highest = Highest Total
+winner-lowest = Lowest Total
+starting-score = Starting score
+starting-score-note = A new Starting score only applies to Players who join later.
+
 about-title = About
 
 colour-red = Red
