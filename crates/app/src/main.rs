@@ -7,6 +7,7 @@ mod keypad;
 mod navigation;
 mod pages;
 mod platform;
+mod score_sheet;
 mod settings_fields;
 mod sheet;
 mod state;

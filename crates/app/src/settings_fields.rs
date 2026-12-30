@@ -5,9 +5,7 @@ use domain::{Mode, Score, Settings, Winner};
 
 use crate::{
     i18n::{number, text},
-    keypad::{Amount, Keypad},
-    sheet::Sheet,
-    wording,
+    score_sheet::ScoreSheet,
 };
 
 /// The mode, which Total wins, and the Starting score.
@@ -116,41 +114,6 @@ pub fn ScoreField(label: String, score: Score, on_change: EventHandler<Score>) -
                 score,
                 on_change,
                 on_close: move |()| typing.set(false),
-            }
-        }
-    }
-}
-
-#[component]
-fn ScoreSheet(
-    title: String,
-    score: Score,
-    on_change: EventHandler<Score>,
-    on_close: EventHandler,
-) -> Element {
-    let amount = use_signal(|| Amount::starting_at(score));
-    let mut refusal = use_signal(|| None);
-    rsx! {
-        Sheet { title, on_close,
-            div { class: "popup",
-                div {
-                    output { aria_live: "polite", {amount.read().text()} }
-                    if let Some(reason) = refusal() {
-                        p { role: "alert", {wording::refusal(reason)} }
-                    }
-                }
-                Keypad {
-                    amount,
-                    action: text!("ok"),
-                    disabled: false,
-                    on_done: move |()| match Score::from_hundredths(amount.read().hundredths()) {
-                        Ok(score) => {
-                            on_change.call(score);
-                            on_close.call(());
-                        }
-                        Err(reason) => refusal.set(Some(reason)),
-                    },
-                }
             }
         }
     }

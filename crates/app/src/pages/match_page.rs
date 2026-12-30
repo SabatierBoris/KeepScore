@@ -10,9 +10,10 @@ use crate::{
     keypad::{Amount, Keypad},
     navigation::Route,
     platform::use_screen_awake,
+    score_sheet::RoundScoreSheet,
     sheet::Sheet,
     state::{self, State},
-    wording::{self, match_title, player_name, signed},
+    wording::{self, match_title, player_name, signed, spoken_round_score},
 };
 
 /// How long − or + is held to type an amount, in milliseconds. As long as Android's long press.
@@ -135,44 +136,22 @@ fn NextRound(open: OpenMatch) -> Element {
     }
 }
 
-/// The sheet that sets a Player's score in the open Round, or clears it.
+/// Sets a Player's score in the open Round.
 #[component]
 fn RoundScore(player: Player, score: Option<Score>, on_close: EventHandler) -> Element {
     let mut state = State::get();
     let mut announcer = Announcer::get();
-    let amount = use_signal(|| Amount::starting_at(score.unwrap_or(Score::ZERO)));
-    let mut refusal = use_signal(|| None);
     let number = player.number();
-    let name = player_name(&player);
-    let opener = format!("bubble-{}", number.get());
-
-    let mut set = move |score| {
-        state.set_in_round(number, score);
-        announcer.say(spoken_change(state, &player));
-        on_close.call(());
-    };
-    let mut clear = set.clone();
-
     rsx! {
-        Sheet { title: text!("round-score-title", player = name), opener, on_close,
-            div { class: "popup",
-                div {
-                    output { aria_live: "polite", {amount.read().text()} }
-                    if let Some(reason) = refusal() {
-                        p { role: "alert", {wording::refusal(reason)} }
-                    }
-                    button { class: "outlined", onclick: move |_| clear(None), {text!("no-score")} }
-                }
-                Keypad {
-                    amount,
-                    action: text!("ok"),
-                    disabled: false,
-                    on_done: move |()| match Score::from_hundredths(amount.read().hundredths()) {
-                        Ok(score) => set(Some(score)),
-                        Err(reason) => refusal.set(Some(reason)),
-                    },
-                }
-            }
+        RoundScoreSheet {
+            title: text!("round-score-title", player = player_name(&player)),
+            score,
+            opener: format!("bubble-{}", number.get()),
+            on_change: move |score| {
+                state.set_in_round(number, score);
+                announcer.say(spoken_change(state, &player));
+            },
+            on_close,
         }
     }
 }
@@ -276,18 +255,6 @@ fn spoken_change(state: State, player: &Player) -> String {
         player = player_name(player),
         total = number(total)
     )
-}
-
-fn spoken_round_score(player: &Player, score: Option<Score>) -> String {
-    let player = player_name(player);
-    match score {
-        Some(score) => text!(
-            "round-score-spoken",
-            player = player,
-            score = number(score.hundredths())
-        ),
-        None => text!("round-no-score-spoken", player = player),
-    }
 }
 
 #[component]

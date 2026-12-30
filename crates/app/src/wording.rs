@@ -35,6 +35,19 @@ pub fn signed(score: Score) -> String {
     format!("{plus}{}", number(score.hundredths()))
 }
 
+/// Such as "Alice, 3 this Round".
+pub fn spoken_round_score(player: &Player, score: Option<Score>) -> String {
+    let player = player_name(player);
+    match score {
+        Some(score) => text!(
+            "round-score-spoken",
+            player = player,
+            score = number(score.hundredths())
+        ),
+        None => text!("round-no-score-spoken", player = player),
+    }
+}
+
 /// The rules in one line.
 pub fn rules(settings: &Settings) -> String {
     let start = number(settings.starting_score.hundredths());
