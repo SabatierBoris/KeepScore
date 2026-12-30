@@ -13,7 +13,7 @@ mod refusal;
 mod restore;
 mod saver;
 
-pub use a_match::{Entry, Match, NewMatch, Time};
+pub use a_match::{Entry, HistoryLine, Match, NewMatch, Time};
 pub use colour::PlayerColour;
 pub use match_id::MatchId;
 pub use match_storage::{Listing, MatchStorage, StorageError, Unreadable, UnreadableReason};

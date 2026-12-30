@@ -10,6 +10,14 @@ pub struct OpenMatch {
     /// When the last Entry was last tapped, while taps can still merge into it.
     merging_since: Option<Time>,
     last_changed: Option<PlayerNumber>,
+    before_last: Option<Before>,
+}
+
+/// What undo goes back to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Before {
+    current: Match,
+    last_changed: Option<PlayerNumber>,
 }
 
 impl OpenMatch {
@@ -18,6 +26,7 @@ impl OpenMatch {
             current,
             merging_since: None,
             last_changed: None,
+            before_last: None,
         }
     }
 
@@ -65,6 +74,8 @@ impl OpenMatch {
             self.current.entries.push(Entry { player, score: by });
             self.merging_since = Some(now);
         }
+        // Taps are fixed with the opposite tap
+        self.before_last = None;
         self.last_changed = Some(player);
         self.current.changed_at = now;
         Ok(())
@@ -75,10 +86,55 @@ impl OpenMatch {
         if score == Score::ZERO {
             return Err(Refusal::NothingToAdd);
         }
+        self.remember(now);
         self.current.entries.push(Entry { player, score });
-        self.current.changed_at = now;
-        self.merging_since = None;
         self.last_changed = Some(player);
         Ok(())
+    }
+
+    /// Replaces the amount of an Entry, given its place among [`Match::entries`].
+    pub fn correct(&mut self, place: usize, score: Score, now: Time) -> Result<(), Refusal> {
+        if score == Score::ZERO {
+            return Err(Refusal::NothingToAdd);
+        }
+        if self.current.entries[place].score != score {
+            self.remember(now);
+            let entry = &mut self.current.entries[place];
+            entry.score = score;
+            self.last_changed = Some(entry.player);
+        }
+        Ok(())
+    }
+
+    /// Deletes an Entry, given its place among [`Match::entries`].
+    pub fn delete(&mut self, place: usize, now: Time) {
+        self.remember(now);
+        let deleted = self.current.entries.remove(place);
+        self.last_changed = Some(deleted.player);
+    }
+
+    pub fn can_undo(&self) -> bool {
+        self.before_last.is_some()
+    }
+
+    /// Goes back to before the last action. There is no redo.
+    pub fn undo(&mut self, now: Time) {
+        if let Some(before) = self.before_last.take() {
+            self.current = before.current;
+            self.last_changed = before.last_changed;
+            self.merging_since = None;
+            // Undoing is a change too, or an older Backup could seem to be more recent
+            self.current.changed_at = now;
+        }
+    }
+
+    /// Starts an action that can be undone.
+    fn remember(&mut self, now: Time) {
+        self.before_last = Some(Before {
+            current: self.current.clone(),
+            last_changed: self.last_changed,
+        });
+        self.merging_since = None;
+        self.current.changed_at = now;
     }
 }
