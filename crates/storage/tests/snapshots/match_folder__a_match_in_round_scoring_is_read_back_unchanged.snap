@@ -1,0 +1,5 @@
+---
+source: crates/storage/tests/match_folder.rs
+expression: "fs::read_to_string(folder.file(&played_in_rounds())).unwrap()"
+---
+{"version":1,"sha256":"cb47660bebf8de3a8aac83665c3ba73187958c701db8c27ddcd4fca5550795ab","content":{"id":"00000000000000000000000000000def","game":null,"mode":"round_scoring","winner":"highest_total","starting_score":0.0,"created_at":1798632000000,"changed_at":1798632000000,"next_player_number":3,"players":[{"number":1,"name":null,"starting_score":0.0},{"number":2,"name":null,"starting_score":0.0}],"entries":[],"rounds":[[{"player":1,"score":0.5}]],"open_round":[{"player":2,"score":0.0}]}}

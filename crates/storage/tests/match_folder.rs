@@ -3,8 +3,8 @@
 use std::{fs, path::PathBuf};
 
 use domain::{
-    Listing, Match, MatchStorage, Name, NewMatch, OpenMatch, Score, Settings, UnreadableReason,
-    Winner,
+    Listing, Match, MatchStorage, Mode, Name, NewMatch, OpenMatch, Score, Settings,
+    UnreadableReason, Winner,
 };
 use storage::MatchFolder;
 use tempfile::TempDir;
@@ -58,6 +58,7 @@ fn played() -> Match {
             game: Name::new("Carcassonne").unwrap(),
             winner: Winner::Lowest,
             starting_score: Score::from_hundredths(-50).unwrap(),
+            ..Settings::default()
         },
         players: vec![Name::new("Chloé \"C\"").unwrap(), None],
     };
@@ -86,6 +87,34 @@ fn a_saved_match_is_read_back_unchanged() {
     folder.storage.save(&played()).unwrap();
     assert_eq!(folder.list().matches, [played()]);
     assert_eq!(folder.list().unreadable, []);
+}
+
+/// A closed Round with a missing score, then an open one with a 0.
+fn played_in_rounds() -> Match {
+    let settings = Settings {
+        mode: Mode::Rounds,
+        ..Settings::default()
+    };
+    let new = NewMatch {
+        settings,
+        players: vec![None, None],
+    };
+    let mut open = OpenMatch::new(Match::new(0xdef.into(), new, NOW).unwrap());
+    let first = open.current().players()[0].number();
+    let second = open.current().players()[1].number();
+    let half = Score::from_hundredths(50).unwrap();
+    open.set_in_round(first, Some(half), NOW);
+    open.close_round(NOW).unwrap();
+    open.set_in_round(second, Some(Score::ZERO), NOW);
+    open.current().clone()
+}
+
+#[test]
+fn a_match_in_round_scoring_is_read_back_unchanged() {
+    let folder = Folder::new();
+    folder.storage.save(&played_in_rounds()).unwrap();
+    assert_eq!(folder.list().matches, [played_in_rounds()]);
+    insta::assert_snapshot!(fs::read_to_string(folder.file(&played_in_rounds())).unwrap());
 }
 
 #[test]
