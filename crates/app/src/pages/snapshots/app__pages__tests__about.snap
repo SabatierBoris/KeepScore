@@ -1,0 +1,5 @@
+---
+source: crates/app/src/pages/mod.rs
+expression: "TestApp::at(\"/about\").html()"
+---
+<h1>About</h1>

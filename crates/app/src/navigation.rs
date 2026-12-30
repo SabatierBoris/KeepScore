@@ -1,13 +1,76 @@
-//! Which page each route opens.
+//! Which page each route opens, and where Back leads.
 
 use dioxus::prelude::*;
 
-use crate::pages::{About, MatchList};
+use crate::{
+    pages::{About, Match, MatchList},
+    platform,
+};
 
 #[derive(Clone, Debug, PartialEq, Routable)]
+#[rustfmt::skip]
 pub enum Route {
-    #[route("/")]
-    MatchList {},
-    #[route("/about")]
-    About {},
+    #[layout(Frame)]
+        #[route("/")]
+        MatchList {},
+        #[route("/match")]
+        Match {},
+        #[route("/about")]
+        About {},
+}
+
+impl Route {
+    /// The page Back leads to, or `None` if Back leaves the app.
+    pub fn parent(&self) -> Option<Route> {
+        match self {
+            Route::MatchList {} => None,
+            Route::Match {} | Route::About {} => Some(Route::MatchList {}),
+        }
+    }
+}
+
+/// Around every page: connects the phone's Back to the router.
+#[component]
+fn Frame() -> Element {
+    let route = use_route::<Route>();
+    // The phone handles Back itself on the first page, with its own animation for leaving.
+    use_effect(use_reactive!(|route| {
+        platform::handle_back(route.parent().is_some())
+    }));
+
+    use_future(|| async {
+        let mut presses = platform::back_presses();
+        while presses.next().await {
+            if let Some(parent) = router().current::<Route>().parent() {
+                navigator().replace(parent);
+            }
+        }
+    });
+
+    rsx! {
+        Outlet::<Route> {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::test_app::TestApp;
+
+    #[test]
+    fn back_goes_up_one_page() {
+        let mut app = TestApp::at("/about");
+        assert!(app.last_call("handleBack").ends_with("(true)"));
+
+        app.press_back();
+
+        assert!(app.html().contains("<h1>Matches</h1>"));
+        assert!(app.last_call("handleBack").ends_with("(false)"));
+    }
+
+    #[test]
+    fn a_late_back_on_the_first_page_changes_nothing() {
+        let mut app = TestApp::at("/");
+        app.press_back();
+        assert!(app.html().contains("<h1>Matches</h1>"));
+    }
 }
