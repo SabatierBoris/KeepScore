@@ -48,7 +48,9 @@ fn Frame() -> Element {
     });
 
     rsx! {
-        Outlet::<Route> {}
+        main {
+            Outlet::<Route> {}
+        }
     }
 }
 
