@@ -6,6 +6,9 @@ menu = Menu
 close = Close
 menu-of = Menu of { $title }
 cancel = Cancel
+undo = Undo
+# Read aloud after Undo
+undone = Undone
 ok = OK
 delete = Delete
 keep = Keep
@@ -46,9 +49,18 @@ popup-add = Add to { $player }
 popup-subtract = Subtract from { $player }
 keypad-delete = Delete the last key
 keypad-sign = Switch between adding and subtracting
-latest-scores = Latest scores of { $player }
+latest-scores = Latest scores of { $player }: { $scores }. Open the History
+latest-scores-none = { $player } has no earlier scores. Open the History
 # Read aloud after a tap
 total-spoken = { $player }, { $total }
+
+history = History
+history-empty = No scores yet
+entry-title = { $player }, { $score }
+entry-delete = Delete the Entry
+# Read aloud after the change
+entry-deleted = Entry deleted
+corrected = Corrected
 
 about-title = About
 

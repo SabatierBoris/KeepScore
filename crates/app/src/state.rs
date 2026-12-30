@@ -131,6 +131,25 @@ impl State {
         self.change(|open| open.add(player, score, now()))
     }
 
+    /// Corrects an Entry, given its place in the Match.
+    pub fn correct(&mut self, place: usize, score: Score) -> Result<(), Refusal> {
+        self.change(|open| open.correct(place, score, now()))
+    }
+
+    pub fn delete_entry(&mut self, place: usize) {
+        let _ = self.change(|open| {
+            open.delete(place, now());
+            Ok(())
+        });
+    }
+
+    pub fn undo(&mut self) {
+        let _ = self.change(|open| {
+            open.undo(now());
+            Ok(())
+        });
+    }
+
     /// Changes the open Match and saves it, unless the rules refuse.
     fn change(
         &mut self,

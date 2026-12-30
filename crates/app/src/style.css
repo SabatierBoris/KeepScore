@@ -66,6 +66,10 @@ h2 {
     font-weight: 500;
 }
 
+a {
+    text-decoration: none;
+}
+
 a,
 button {
     display: inline-flex;
@@ -129,13 +133,15 @@ input {
 
 header {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
     align-items: center;
     min-height: 56px;
     margin: 0 -0.5rem;
 }
 
 header h1 {
-    flex: 1;
+    flex: 1 1 6rem;
     margin: 0;
     padding-inline-start: 0.5rem;
 }
@@ -186,6 +192,27 @@ header h1 {
 
 .item span {
     color: var(--dim);
+}
+
+.entry {
+    flex-direction: row;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.item.entry .name {
+    flex: 1;
+    color: var(--text);
+}
+
+.entry .after {
+    min-width: 5rem;
+    text-align: end;
+}
+
+.outlined {
+    width: 100%;
+    border: 2px solid currentColor;
 }
 
 .empty {
@@ -490,28 +517,28 @@ dialog:focus-visible {
     white-space: nowrap;
 }
 
+/* Shows as many whole lines as fit: the others wrap into a second column, out of sight */
 .latest {
     position: relative;
     grid-row: 1 / 3;
     grid-column: 2;
-    border-inline-start: 1px solid var(--line);
-}
-
-/* Shows as many whole lines as fit: the others wrap into a second column, out of sight */
-.latest ul {
-    position: absolute;
-    inset: 4px;
     display: flex;
     flex-flow: column wrap;
+    justify-content: flex-start;
+    /* Does not make the card taller */
+    height: 0;
+    min-height: 100%;
     overflow: hidden;
-    margin: 0;
-    padding: 0;
+    padding: 4px;
+    border-inline-start: 1px solid var(--line);
+    border-radius: 0;
     font-size: 0.9375rem;
+    font-weight: 400;
     text-align: end;
-    list-style: none;
+    text-decoration: none;
 }
 
-.latest li {
+.latest span {
     width: 100%;
 }
 

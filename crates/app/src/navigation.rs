@@ -3,8 +3,8 @@
 use dioxus::prelude::*;
 
 use crate::{
-    components::SpokenWarning,
-    pages::{About, Match, MatchList, NewMatch},
+    announcer::{Announcer, SpokenTexts},
+    pages::{About, History, Match, MatchList, NewMatch},
     platform,
     sheet::Sheets,
     state::State,
@@ -20,6 +20,8 @@ pub enum Route {
         NewMatch {},
         #[route("/match")]
         Match {},
+        #[route("/match/history")]
+        History {},
         #[route("/about")]
         About {},
 }
@@ -29,6 +31,7 @@ impl Route {
     pub fn parent(&self) -> Option<Route> {
         match self {
             Route::MatchList {} => None,
+            Route::History {} => Some(Route::Match {}),
             Route::NewMatch {} | Route::Match {} | Route::About {} => Some(Route::MatchList {}),
         }
     }
@@ -53,6 +56,7 @@ fn Frame() -> Element {
         }
     });
     let sheets = Sheets::provide();
+    Announcer::provide();
     let route = use_route::<Route>();
     // The phone handles Back itself on the first page, with its own animation for leaving.
     use_effect(use_reactive!(|route| {
@@ -69,7 +73,7 @@ fn Frame() -> Element {
     });
 
     rsx! {
-        SpokenWarning {}
+        SpokenTexts {}
         main {
             Outlet::<Route> {}
         }

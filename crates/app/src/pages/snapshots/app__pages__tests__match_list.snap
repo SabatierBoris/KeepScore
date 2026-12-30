@@ -2,4 +2,4 @@
 source: crates/app/src/pages/mod.rs
 expression: "TestApp::at(\"/\").html()"
 ---
-<p class="spoken-only" aria-live="polite"></p><main><header><h1>Matches</h1><button class="icon" aria-label="Menu">⋮</button></header><div class="empty"><h2>No Matches yet</h2><p>Start one to keep score. It is saved as you play.</p></div><div class="actions bottom"><a href="/new" class="primary">New Match</a></div></main>
+<p class="spoken-only" aria-live="assertive"></p><p class="spoken-only" aria-live="polite"></p><main><header><h1>Matches</h1><button class="icon" aria-label="Menu">⋮</button></header><div class="empty"><h2>No Matches yet</h2><p>Start one to keep score. It is saved as you play.</p></div><div class="actions bottom"><a href="/new" class="primary">New Match</a></div></main>

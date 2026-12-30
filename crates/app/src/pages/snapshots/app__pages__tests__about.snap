@@ -2,4 +2,4 @@
 source: crates/app/src/pages/mod.rs
 expression: "TestApp::at(\"/about\").html()"
 ---
-<p class="spoken-only" aria-live="polite"></p><main><header><button class="icon" aria-label="Back">‹</button><h1>About</h1></header></main>
+<p class="spoken-only" aria-live="assertive"></p><p class="spoken-only" aria-live="polite"></p><main><header><button class="icon" aria-label="Back">‹</button><h1>About</h1></header></main>

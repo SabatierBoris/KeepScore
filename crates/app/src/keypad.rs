@@ -1,6 +1,7 @@
 //! Types an amount, without the phone's keyboard.
 
 use dioxus::prelude::*;
+use domain::Score;
 
 use crate::i18n::{decimal_separator, text};
 
@@ -13,9 +14,19 @@ pub struct Amount {
     pub negative: bool,
     /// Such as "12.5", always with a point.
     digits: String,
+    /// The first key replaces what was there before typing.
+    untouched: bool,
 }
 
 impl Amount {
+    /// An amount to correct.
+    pub fn starting_at(score: Score) -> Self {
+        let mut amount = Self::empty(score < Score::ZERO);
+        amount.set_size(score.hundredths().abs());
+        amount.untouched = true;
+        amount
+    }
+
     pub fn empty(negative: bool) -> Self {
         Self {
             negative,
@@ -24,6 +35,7 @@ impl Amount {
     }
 
     fn press(&mut self, digit: char) {
+        self.start_typing();
         let room = match self.digits.split_once('.') {
             Some((_, decimals)) => decimals.len() < 2,
             None => self.digits.len() < MOST_WHOLE_DIGITS,
@@ -37,6 +49,7 @@ impl Amount {
     }
 
     fn press_point(&mut self) {
+        self.start_typing();
         if !self.digits.contains('.') {
             if self.digits.is_empty() {
                 self.digits.push('0');
@@ -46,12 +59,22 @@ impl Amount {
     }
 
     fn delete(&mut self) {
+        self.untouched = false;
         self.digits.pop();
+    }
+
+    fn start_typing(&mut self) {
+        if std::mem::take(&mut self.untouched) {
+            self.digits.clear();
+        }
     }
 
     /// Adds whole points to what is typed.
     pub fn increase(&mut self, points: i64) {
-        let hundredths = self.size() + points * 100;
+        self.set_size(self.size() + points * 100);
+    }
+
+    fn set_size(&mut self, hundredths: i64) {
         let text = format!("{}.{:02}", hundredths / 100, hundredths % 100);
         self.digits = text.trim_end_matches('0').trim_end_matches('.').to_string();
     }
@@ -155,6 +178,20 @@ mod tests {
     fn the_last_key_can_be_deleted() {
         assert_eq!(typed("12.5<<").digits, "12");
         assert_eq!(typed("1<<").hundredths(), 0);
+    }
+
+    #[test]
+    fn typing_replaces_the_amount_to_correct() {
+        let score = Score::from_hundredths(-1_250).unwrap();
+        let mut amount = Amount::starting_at(score);
+        assert_eq!(amount.hundredths(), -1_250);
+        amount.press('3');
+        amount.press('4');
+        assert_eq!(amount.hundredths(), -3_400);
+
+        let mut amount = Amount::starting_at(score);
+        amount.delete();
+        assert_eq!(amount.digits, "12.");
     }
 
     #[test]

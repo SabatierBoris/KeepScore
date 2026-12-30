@@ -4,7 +4,8 @@ use dioxus::prelude::*;
 use domain::{Entry, MERGE_TIME, OpenMatch, Player, Refusal, Score};
 
 use crate::{
-    components::{Header, MatchMenu, MenuButton},
+    announcer::Announcer,
+    components::{Header, MatchMenu, MenuButton, UndoButton, use_open_match},
     i18n::{number, text},
     keypad::{Amount, Keypad},
     navigation::Route,
@@ -26,15 +27,9 @@ const LATEST_SCORES: usize = 6;
 /// The scoring screen, or the Match list if no Match is open.
 #[component]
 pub fn Match() -> Element {
-    let open_match = State::get().open_match();
-    use_effect(move || {
-        if open_match.read().is_none() {
-            navigator().replace(Route::MatchList {});
-        }
-    });
-
+    let open_match = use_open_match();
     rsx! {
-        if let Some(open) = open_match() {
+        if let Some(open) = open_match {
             Scoring { open }
         }
     }
@@ -46,7 +41,6 @@ fn Scoring(open: OpenMatch) -> Element {
     use_end_of_merge();
     let mut menu = use_signal(|| false);
     let mut popup = use_signal(|| None::<Popup>);
-    let announcement = use_signal(String::new);
     let refusal = use_signal(|| None);
     let current = open.current();
     let merging = open.merging(state::now()).cloned();
@@ -57,10 +51,10 @@ fn Scoring(open: OpenMatch) -> Element {
 
     rsx! {
         Header { title,
+            UndoButton {}
+            Link { to: Route::History {}, {text!("history")} }
             MenuButton { name: text!("menu"), onclick: move |()| menu.set(true) }
         }
-        // Assertive, so that the latest of several quick taps interrupts the earlier ones
-        p { class: "spoken-only", aria_live: "assertive", {announcement} }
         if let Some(reason) = refusal() {
             p { role: "alert", {wording::refusal(reason)} }
         }
@@ -71,7 +65,6 @@ fn Scoring(open: OpenMatch) -> Element {
                     open: open.clone(),
                     player: player.clone(),
                     merging: merging.clone(),
-                    announcement,
                     refusal,
                     popup,
                 }
@@ -82,7 +75,6 @@ fn Scoring(open: OpenMatch) -> Element {
                 player,
                 subtract,
                 opener,
-                announcement,
                 on_close: move |()| popup.set(None),
             }
         }
@@ -123,14 +115,9 @@ struct Popup {
 }
 
 #[component]
-fn AmountPopup(
-    player: Player,
-    subtract: bool,
-    opener: String,
-    announcement: Signal<String>,
-    on_close: EventHandler,
-) -> Element {
+fn AmountPopup(player: Player, subtract: bool, opener: String, on_close: EventHandler) -> Element {
     let mut state = State::get();
+    let mut announcer = Announcer::get();
     let mut amount = use_signal(|| Amount::empty(subtract));
     let mut refusal = use_signal(|| None);
     let name = player_name(&player);
@@ -144,7 +131,7 @@ fn AmountPopup(
         let score = Score::from_hundredths(amount.read().hundredths());
         match score.and_then(|score| state.add(player.number(), score)) {
             Ok(()) => {
-                announcement.set(spoken_total(state, &player));
+                announcer.say(spoken_total(state, &player));
                 on_close.call(());
             }
             Err(reason) => refusal.set(Some(reason)),
@@ -155,7 +142,7 @@ fn AmountPopup(
         Sheet { title, opener, on_close,
             div { class: "popup",
                 div {
-                    output { {amount.read().text()} }
+                    output { aria_live: "polite", {amount.read().text()} }
                     if let Some(reason) = refusal() {
                         p { role: "alert", {wording::refusal(reason)} }
                     }
@@ -195,11 +182,11 @@ fn Card(
     open: OpenMatch,
     player: Player,
     merging: Option<Entry>,
-    announcement: Signal<String>,
     refusal: Signal<Option<Refusal>>,
     popup: Signal<Option<Popup>>,
 ) -> Element {
     let mut state = State::get();
+    let mut announcer = Announcer::get();
     let current = open.current();
     let number_in_match = player.number();
     let name = player_name(&player);
@@ -214,6 +201,13 @@ fn Card(
         .take(LATEST_SCORES)
         .collect();
 
+    let latest_label = if latest.is_empty() {
+        text!("latest-scores-none", player = name)
+    } else {
+        let scores: Vec<_> = latest.iter().map(|score| signed(*score)).collect();
+        text!("latest-scores", player = name, scores = scores.join(", "))
+    };
+
     let mut tap = {
         let player = player.clone();
         move |points: i64| {
@@ -221,7 +215,7 @@ fn Card(
             match score.and_then(|score| state.tap(number_in_match, score)) {
                 Ok(()) => {
                     refusal.set(None);
-                    announcement.set(spoken_total(state, &player));
+                    announcer.say(spoken_total(state, &player));
                 }
                 Err(reason) => refusal.set(Some(reason)),
             }
@@ -278,15 +272,9 @@ fn Card(
                     on_hold: opens("plus", false),
                 }
             }
-            div { class: "latest",
-                if !latest.is_empty() {
-                    ul { aria_label: text!("latest-scores", player = name),
-                        for score in latest {
-                            li {
-                                ScoreText { class: "", score }
-                            }
-                        }
-                    }
+            Link { class: "latest", to: Route::History {}, aria_label: latest_label,
+                for score in latest {
+                    ScoreText { class: "", score }
                 }
             }
         }
@@ -496,7 +484,10 @@ mod tests {
         app.tap("Alice : 0, saisir un montant");
         app.tap(",");
         app.tap("5");
-        assert!(app.html().contains("<output>+0,5</output>"));
+        assert!(
+            app.html()
+                .contains("<output aria-live=\"polite\">+0,5</output>")
+        );
     }
 
     /// With a merging Entry, earlier scores, a shared rank and an unnamed Player.
