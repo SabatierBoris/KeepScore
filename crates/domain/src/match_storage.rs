@@ -8,6 +8,9 @@ pub trait MatchStorage: Send + Sync {
 
     /// Adds or replaces a Match. If it is interrupted, the old version stays.
     fn save(&self, saved: &Match) -> Result<(), StorageError>;
+
+    /// Deletes a Match, readable or not. `name` is its ID, or [`Unreadable::name`].
+    fn delete(&self, name: &str) -> Result<(), StorageError>;
 }
 
 /// Every stored Match, in no particular order.

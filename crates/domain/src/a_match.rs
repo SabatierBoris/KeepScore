@@ -1,3 +1,5 @@
+use std::cmp::Reverse;
+
 use crate::{MatchId, Name, Player, PlayerNumber, Refusal, Score, Total};
 
 /// A time in milliseconds since 1970. The caller passes it in, so that tests need not wait.
@@ -82,6 +84,11 @@ impl Match {
 
     pub fn game(&self) -> Option<&Name> {
         self.game.as_ref()
+    }
+
+    /// Puts Matches in the order of the Match list: the last changed first.
+    pub fn sort_for_list(matches: &mut [Self]) {
+        matches.sort_by_key(|listed| Reverse(listed.changed_at));
     }
 
     /// The Players in the order in which they were added.
