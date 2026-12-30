@@ -105,7 +105,6 @@ pub fn number(hundredths: i64) -> String {
 }
 
 /// The day of a time in milliseconds since 1970, such as "30 Dec 2026", where the phone is.
-#[allow(dead_code, reason = "first used by the list of saved Matches")]
 pub fn date(milliseconds: i64) -> String {
     format_date(language(), milliseconds, TimeZone::system())
 }

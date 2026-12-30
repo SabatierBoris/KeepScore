@@ -1,8 +1,26 @@
 # American English. See docs/translating.md.
 
+# On every page
+back = Back
+menu = Menu
+menu-of = Menu of { $title }
+cancel = Cancel
+delete = Delete
+keep = Keep
 save-failed = Not saved. You can keep playing: the app will try again at the next change.
 
 match-list-title = Matches
+match-list-in-progress = In progress
+match-list-unreadable = Cannot be opened
+match-list-empty = No Matches yet
+match-list-empty-explanation = Start one to keep score. It is saved as you play.
+match-delete = Delete Match
+match-delete-question = Delete this Match?
+match-delete-explanation = “{ $title }” and its scores will be deleted. This cannot be undone.
+unreadable-title = Unreadable Match
+unreadable-damaged = The file of this Match is damaged, so it cannot be opened.
+unreadable-newer = This Match was saved by a newer version of the app. Update the app to open it.
+unreadable-delete-explanation = Its file will be deleted. This cannot be undone.
 new-match-title = New Match
 new-match-start = Start
 game = Game

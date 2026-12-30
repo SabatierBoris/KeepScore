@@ -10,6 +10,7 @@ use dioxus::core::{
 struct Node {
     parent: Option<usize>,
     children: Vec<usize>,
+    is_element: bool,
     text: String,
     attributes: HashMap<&'static str, String>,
     listeners: HashSet<&'static str>,
@@ -65,9 +66,18 @@ impl TestDom {
         }
     }
 
+    /// The texts inside, with a space between elements.
     fn text(&self, node: usize) -> String {
-        let children = self.nodes[node].children.iter();
-        self.nodes[node].text.clone() + &children.map(|child| self.text(*child)).collect::<String>()
+        let node = &self.nodes[node];
+        let mut text = node.text.clone();
+        for child in &node.children {
+            let inner = self.text(*child);
+            if self.nodes[*child].is_element && !text.is_empty() && !inner.is_empty() {
+                text.push(' ');
+            }
+            text += &inner;
+        }
+        text
     }
 
     /// The nodes on the page, from top to bottom.
@@ -98,6 +108,7 @@ impl TestDom {
                     TemplateAttribute::Dynamic { .. } => None,
                 });
                 let node = self.add(Node {
+                    is_element: true,
                     attributes: attributes.collect(),
                     ..Node::default()
                 });

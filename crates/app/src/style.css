@@ -125,6 +125,133 @@ input {
     color: var(--on-warning);
 }
 
+header {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    margin: 0 -0.5rem;
+}
+
+header h1 {
+    flex: 1;
+    margin: 0;
+    padding-inline-start: 0.5rem;
+}
+
+.icon {
+    padding: 0;
+    color: var(--text);
+    font-size: 1.5rem;
+}
+
+.section {
+    margin-top: 0.75rem;
+    color: var(--dim);
+    font-size: 1rem;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.list li {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+}
+
+/* A line that can be tapped, in a list or a menu */
+.item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.5rem 0;
+    color: var(--text);
+    font-weight: 400;
+    text-align: start;
+    text-decoration: none;
+}
+
+.item strong {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.item span {
+    color: var(--dim);
+}
+
+.empty {
+    padding: 2rem 1rem;
+    color: var(--dim);
+    text-align: center;
+}
+
+.empty h2 {
+    color: var(--text);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+}
+
+.actions > * {
+    flex: 1 1 8rem;
+}
+
+/* Stays in reach when the page is long */
+.bottom {
+    position: sticky;
+    bottom: 0;
+    background: var(--background);
+}
+
+.secondary {
+    background: var(--soft);
+    color: var(--text);
+}
+
+.danger {
+    color: var(--negative);
+}
+
+.actions .danger {
+    background: var(--warning);
+    color: var(--on-warning);
+}
+
+dialog {
+    width: 100%;
+    max-width: 40rem;
+    max-height: 92%;
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    background: var(--background);
+    color: var(--text);
+}
+
+dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+}
+
+dialog:focus-visible {
+    outline: none;
+}
+
+.sheet {
+    padding: 1rem;
+}
+
 .form {
     display: grid;
     gap: 0.5rem;
