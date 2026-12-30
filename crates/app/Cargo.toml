@@ -18,10 +18,13 @@ icu_datetime.workspace = true
 icu_decimal.workspace = true
 icu_locale_core.workspace = true
 jiff.workspace = true
+tokio = { workspace = true, features = ["time"] }
 
 [dev-dependencies]
+dioxus-html = { workspace = true, features = ["serialize"] }
 dioxus-ssr.workspace = true
 fluent-syntax.workspace = true
 futures-util.workspace = true
 insta.workspace = true
 serde_json.workspace = true
+tokio = { workspace = true, features = ["rt", "test-util"] }

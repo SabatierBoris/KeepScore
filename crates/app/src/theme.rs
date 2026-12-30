@@ -25,11 +25,13 @@ fn shades(colour: PlayerColour) -> (&'static str, &'static str) {
 }
 
 /// The inline style of anything filled with a Player colour.
+#[allow(dead_code, reason = "first used when Players get colours")]
 pub fn fill(colour: PlayerColour) -> String {
     let (background, text) = shades(colour);
     format!("background: {background}; color: {text}")
 }
 
+#[allow(dead_code, reason = "first used when Players get colours")]
 pub fn colour_name(colour: PlayerColour) -> String {
     match colour {
         PlayerColour::Red => text!("colour-red"),
