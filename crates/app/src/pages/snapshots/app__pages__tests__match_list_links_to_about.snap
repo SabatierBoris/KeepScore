@@ -1,0 +1,5 @@
+---
+source: crates/app/src/pages/mod.rs
+expression: "html_at(\"/\")"
+---
+<h1>Matches</h1><a href="/about">About</a>
