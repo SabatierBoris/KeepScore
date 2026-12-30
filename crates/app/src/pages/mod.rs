@@ -23,6 +23,11 @@ mod tests {
     }
 
     #[test]
+    fn match_page_in_french() {
+        insta::assert_snapshot!(TestApp::at("/match").html_in_french());
+    }
+
+    #[test]
     fn about() {
         insta::assert_snapshot!(TestApp::at("/about").html());
     }
