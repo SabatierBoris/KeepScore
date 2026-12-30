@@ -1,6 +1,7 @@
 //! One example per rule of the spec, and properties that hold for every Match.
 //! These tests only use what the app can use.
 
+mod corrections;
 mod free_scoring;
 mod match_list;
 mod new_match;

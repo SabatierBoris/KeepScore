@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 
+mod announcer;
 mod components;
 mod i18n;
 mod keypad;

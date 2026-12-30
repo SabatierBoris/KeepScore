@@ -11,6 +11,10 @@ menu-of = Menu de { $title }
 # Needs review
 cancel = Annuler
 # Needs review
+undo = Annuler
+# Needs review
+undone = Action annulée
+# Needs review
 ok = OK
 # Needs review
 delete = Supprimer
@@ -87,9 +91,24 @@ keypad-delete = Effacer la dernière touche
 # Needs review
 keypad-sign = Passer de l’ajout au retrait, ou l’inverse
 # Needs review
-latest-scores = Derniers scores de { $player }
+latest-scores = Derniers scores de { $player } : { $scores }. Ouvrir l’historique
+# Needs review
+latest-scores-none = { $player } n’a pas encore de score précédent. Ouvrir l’historique
 # Needs review
 total-spoken = { $player }, { $total }
+
+# Needs review
+history = Historique
+# Needs review
+history-empty = Aucun score
+# Needs review
+entry-title = { $player }, { $score }
+# Needs review
+entry-delete = Supprimer ce score
+# Needs review
+entry-deleted = Score supprimé
+# Needs review
+corrected = Score corrigé
 
 # Needs review
 about-title = À propos

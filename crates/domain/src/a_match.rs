@@ -1,4 +1,4 @@
-use std::cmp::Reverse;
+use std::{cmp::Reverse, collections::BTreeMap};
 
 use crate::{MatchId, Name, Player, PlayerNumber, Refusal, Score, Total};
 
@@ -20,6 +20,16 @@ impl Entry {
     pub fn score(&self) -> Score {
         self.score
     }
+}
+
+/// An Entry, and what it led to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryLine {
+    /// Among [`Match::entries`].
+    pub place: usize,
+    pub entry: Entry,
+    /// The Player's Total just after it.
+    pub total: Total,
 }
 
 /// What a new Match is made of.
@@ -99,6 +109,31 @@ impl Match {
     /// The Entries, oldest first.
     pub fn entries(&self) -> &[Entry] {
         &self.entries
+    }
+
+    /// Every Entry, newest first.
+    pub fn history(&self) -> Vec<HistoryLine> {
+        let mut totals: BTreeMap<_, _> = self
+            .players
+            .iter()
+            .map(|player| (player.number, player.starting_score.hundredths()))
+            .collect();
+        let lines = self.entries.iter().enumerate().map(|(place, entry)| {
+            let total = totals.entry(entry.player).or_default();
+            *total += entry.score.hundredths();
+            HistoryLine {
+                place,
+                entry: entry.clone(),
+                total: Total(*total),
+            }
+        });
+        let mut lines: Vec<_> = lines.collect();
+        lines.reverse();
+        lines
+    }
+
+    pub fn player(&self, number: PlayerNumber) -> Option<&Player> {
+        self.players.iter().find(|player| player.number == number)
     }
 
     /// The Starting score plus every counted score.

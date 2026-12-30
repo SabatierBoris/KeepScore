@@ -1,11 +1,13 @@
 //! One module per page.
 
 mod about;
+mod history;
 mod match_list;
 mod match_page;
 mod new_match;
 
 pub use about::About;
+pub use history::History;
 pub use match_list::MatchList;
 pub use match_page::Match;
 pub use new_match::NewMatch;

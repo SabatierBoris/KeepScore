@@ -371,6 +371,22 @@ def plays_free_scoring():
     see("+11")
     tap("OK")
     see("Player 1: 13, type an amount")
+    tap("Undo")
+    see("Player 1: 2, type an amount")
+
+
+@check()
+def corrects_an_entry():
+    open_match()
+    tap("Player 1: plus 1")
+    tap("History")
+    see("History")
+    tap("Player 1 +1 1")
+    tap("7")
+    tap("OK")
+    see("Player 1 +7 7")
+    back()
+    see("Player 1: 7, type an amount")
 
 
 @check()

@@ -1,9 +1,15 @@
 //! Pieces that several pages share.
 
 use dioxus::prelude::*;
-use domain::MatchId;
+use domain::{MatchId, OpenMatch};
 
-use crate::{i18n::text, navigation::go_back, sheet::Sheet, state::State};
+use crate::{
+    announcer::Announcer,
+    i18n::text,
+    navigation::{Route, go_back},
+    sheet::Sheet,
+    state::State,
+};
 
 /// The top of every page: Back, the title, then the actions of the page as children. A warning
 /// stays below it while changes are not saved.
@@ -68,15 +74,37 @@ pub fn MatchMenu(id: MatchId, title: String, on_close: EventHandler) -> Element 
     }
 }
 
-/// Says once that saving failed, whichever pages are shown afterwards.
+/// Goes back to before the last action. Hidden when there is nothing to undo.
 #[component]
-pub fn SpokenWarning() -> Element {
-    let save_failed = State::get().save_failed();
+pub fn UndoButton() -> Element {
+    let mut state = State::get();
+    let mut announcer = Announcer::get();
+    let open_match = state.open_match();
+    let can_undo = open_match
+        .read()
+        .as_ref()
+        .is_some_and(|open| open.can_undo());
+
     rsx! {
-        p { class: "spoken-only", aria_live: "polite",
-            if save_failed() {
-                {text!("save-failed")}
+        if can_undo {
+            button {
+                onclick: move |_| {
+                    state.undo();
+                    announcer.say(text!("undone"));
+                },
+                {text!("undo")}
             }
         }
     }
+}
+
+/// The open Match, for the pages that show it. Without one, the Match list is shown instead.
+pub fn use_open_match() -> Option<OpenMatch> {
+    let open_match = State::get().open_match();
+    use_effect(move || {
+        if open_match.read().is_none() {
+            navigator().replace(Route::MatchList {});
+        }
+    });
+    open_match()
 }

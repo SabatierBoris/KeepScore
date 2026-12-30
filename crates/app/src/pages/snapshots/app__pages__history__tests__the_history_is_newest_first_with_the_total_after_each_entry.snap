@@ -1,0 +1,5 @@
+---
+source: crates/app/src/pages/history.rs
+expression: app.html()
+---
+<p class="spoken-only" aria-live="assertive">Alice, 7.5</p><p class="spoken-only" aria-live="polite"></p><main><header><button class="icon" aria-label="Back">‹</button><h1>History</h1><button>Undo</button></header><ul class="list"><li><button class="item entry"><span class="name">Alice</span><strong>-2.5</strong><span class="after">7.5</span></button></li><li><button class="item entry"><span class="name">Player 2</span><strong>+5</strong><span class="after">5</span></button></li><li><button class="item entry"><span class="name">Alice</span><strong>+10</strong><span class="after">10</span></button></li></ul></main>
