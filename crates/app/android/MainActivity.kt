@@ -12,6 +12,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlin.math.roundToInt
 
 typealias BuildConfig = info.sabatier.keepscore.dev.BuildConfig
 
@@ -82,8 +83,9 @@ class MainActivity : WryActivity() {
         val night = config.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         // Shows behind the system bars. A test checks that it matches --background in style.css.
         content().setBackgroundColor(if (night) 0xFF121314.toInt() else 0xFFffffff.toInt())
-        // The web view reads the text size only when it is created
-        webView?.settings?.textZoom = (config.fontScale * 100).toInt()
+        // Scales every rem in style.css. The text zoom would only scale the text, not the layout.
+        webView?.settings?.textZoom = 100
+        webView?.settings?.defaultFontSize = (config.fontScale * 16).roundToInt()
     }
 
     private fun content(): View = findViewById(android.R.id.content)
