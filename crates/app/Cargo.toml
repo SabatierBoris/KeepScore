@@ -1,0 +1,18 @@
+[package]
+name = "app"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# No default platform, so tests build without WebKitGTK. `dx` turns on the one it targets.
+desktop = ["dioxus/desktop"]
+
+[dependencies]
+domain.workspace = true
+storage.workspace = true
+dioxus.workspace = true
+
+[dev-dependencies]
+dioxus-ssr.workspace = true
+insta.workspace = true
