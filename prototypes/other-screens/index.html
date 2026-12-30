@@ -264,7 +264,7 @@ function item(m,more){
   return`<div class="it">${btn('open:'+m.id,`<b>${esc(title(m))}</b>${who?`<span>${esc(who)}</span>`:''}<span class="${m.finished?'won':''}">${m.finished?esc(wins(m))+', ':m.mode==='rounds'?`Round ${m.rounds.length+1}, `:''}${day(m.date)}</span>`,'go')}${more?btn('row:'+m.id,'⋮','x','aria-label="More"'):''}</div>`;
 }
 const none=`<div class="empty"><b>No matches yet</b>Start one to keep score. It is saved as you play.</div>`;
-const split=(more)=>{const a=byDate(live()),b=byDate(M.filter(m=>m.bad||m.finished));return(a.length?`<h2>In progress</h2>${a.map(m=>item(m,more)).join('')}`:'')+(b.length?`<h2>Finished</h2>${b.map(m=>item(m,more)).join('')}`:'')||none};
+const split=(more)=>{const a=byDate(live()),b=[...byDate(M.filter(m=>m.finished)),...M.filter(m=>m.bad)];return(a.length?`<h2>In progress</h2>${a.map(m=>item(m,more)).join('')}`:'')+(b.length?`<h2>Finished</h2>${b.map(m=>item(m,more)).join('')}`:'')||none};
 
 function cards(m){
   const c=p=>{const x=m.players[p],off=x.left||m.finished,f=m.mode==='free',mg=f&&U.merge&&m.entries.at(-1)?.p===p?m.entries.at(-1):null;
