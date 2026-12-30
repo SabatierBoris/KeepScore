@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- PROTOTYPE, throwaway. Three scoring screens, switchable via the hash:
+     #<a|b|c>-<free|rounds>-<players>. See README.md. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoring screen prototype</title>
+<meta name="claude:search" content="Interactive prototype of a score keeping app for board and card games. Compare three phone layouts (list, tiles, scoresheet) in free scoring and round scoring, with 2 to 16 players, by tapping scores in. A clickable mock-up with sample players.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#16181a,#f1f2f3);--dim:light-dark(#5c6268,#a3a9af);
+--line:light-dark(#dcdfe2,#33373b);--soft:light-dark(#f0f1f3,#212427);--acc:light-dark(#1d4ed8,#8fb0ff);--on:light-dark(#fff,#0b1530);--sel:light-dark(#dfe8ff,#22335f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--soft);color:var(--ink);font:16px/1.3 Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.35}button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+#app{flex:1;min-height:0;width:100%;max-width:430px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{display:flex;align-items:center;height:56px;padding:0 4px 0 16px;flex:none}
+header h1{font-size:20px;font-weight:600;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-size:14px;font-weight:400;color:var(--dim);margin-left:8px}
+header button{height:48px;padding:0 12px;color:var(--acc);font-weight:500}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.acts{padding:8px 12px 12px;display:flex;gap:8px;flex:none}
+.big{flex:1;height:52px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:600}
+.big.alt{background:var(--soft);color:var(--ink)}
+/* keypad */
+.pad{flex:none;border-top:1px solid var(--line);padding:8px;background:var(--bg)}
+.pad .top{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px}
+.pad .top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pad .top output{font-size:26px;font-weight:600}
+.pad .top button{height:44px;padding:0 8px;color:var(--acc)}
+.keys{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;grid-auto-rows:50px;gap:6px}
+.keys button{background:var(--soft);border-radius:10px;font-size:22px}.keys .fn{font-size:16px;font-weight:500}
+.keys .go{background:var(--acc);color:var(--on);font-weight:600;font-size:17px}.keys .t{grid-row:span 2}.keys .w{grid-column:span 2}
+.keys button:active{filter:brightness(.88)}
+.scrim{position:absolute;inset:0;background:#0007;display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+.sheet{background:var(--bg);border-radius:18px 18px 0 0;max-height:88%;display:flex;flex-direction:column;overflow:hidden}
+.sheet .pad{border:0}
+/* A list */
+.row{display:grid;align-items:center;min-height:68px;border-bottom:1px solid var(--line);padding:0 8px;gap:4px}
+.row.f{grid-template-columns:30px 1fr 58px auto 58px}.row.r{grid-template-columns:30px 1fr auto 92px;width:100%;text-align:left}
+.row .rk{color:var(--dim);text-align:center}.row .nm{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;height:100%;min-height:67px}
+.row .tt{font-size:28px;font-weight:600;min-width:68px;min-height:67px;text-align:center;position:relative}
+.row.r .tt{font-size:20px;font-weight:400;min-height:0;text-align:right;padding-right:12px;color:var(--dim)}
+.st{height:52px;border-radius:12px;background:var(--soft);font-size:28px}.st:active{background:var(--sel)}
+.dl{position:absolute;left:0;right:0;bottom:3px;font-size:13px;font-weight:600;color:var(--acc)}
+.cell{height:48px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:24px;font-weight:600}
+.row[data-sel]{background:var(--sel)}.row[data-sel] .cell{background:var(--bg);outline:2px solid var(--acc)}
+/* B tiles */
+.tiles{display:grid;height:100%;gap:4px;padding:0 4px 4px}
+.tile{position:relative;background:var(--c);color:var(--t);border-radius:14px;overflow:hidden;display:grid;min-height:96px}
+.tile>*{grid-area:1/1}.half{display:grid;grid-template-columns:1fr 1fr}.half button{font-size:28px;text-align:left;padding:0 12px;opacity:.8}.half button+button{text-align:right}.half button:active{background:#0002}
+.tile .n{align-self:start;justify-self:center;padding-top:8px;font-weight:500;pointer-events:none;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .v{place-self:center;font-weight:700;font-size:var(--fs);line-height:1;padding:10px 6px;margin-top:12px}
+.tile .d{align-self:end;justify-self:center;padding-bottom:6px;font-weight:600;font-size:15px;pointer-events:none}
+.one{position:absolute;inset:0;z-index:4;background:var(--c);color:var(--t);display:flex;flex-direction:column}
+.one .hd{display:flex;justify-content:space-between;padding:4px}.one .hd button{height:48px;padding:0 12px;font-weight:500}
+.one .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0}.one .mid h2{margin:0;font-size:28px;font-weight:500}.one .mid strong{font-size:88px;line-height:1.05}
+.one .pad{color:var(--ink)}
+/* C sheet */
+.tb{border-collapse:separate;border-spacing:0;min-width:100%}
+.tb th,.tb td{height:44px;min-width:66px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;font-weight:400}
+.tb td button,.tb th button{width:100%;height:100%;min-height:43px;font-size:18px}
+.tb .k{min-width:40px;width:40px;position:sticky;left:0;background:var(--bg);color:var(--dim);z-index:1}
+.tb thead th{position:sticky;top:0;background:var(--bg);z-index:2;height:64px;border-bottom:2px solid var(--ink)}.tb thead .k{z-index:3}
+.tb thead span{display:block;font-size:14px;max-width:84px;margin:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb thead strong{font-size:23px}
+.tb .lead strong{color:var(--acc)}.tb .on{background:var(--sel)!important}.tb .cur{outline:2px solid var(--acc);outline-offset:-2px;background:var(--sel);font-weight:600}
+.tb .open td,.tb .open .k{background:var(--soft)}
+.log button{display:grid;grid-template-columns:1fr auto 72px;width:100%;height:52px;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);text-align:left}.log b{font-size:18px}.log i{font-style:normal;color:var(--dim);text-align:right}
+/* prototype bar, not part of the design */
+#proto{flex:none;width:100%;background:#ffd400;color:#000;display:flex;justify-content:center;gap:2px;height:52px;font-size:14px;font-weight:600}
+#proto button{height:52px;padding:0 9px}#proto .var{min-width:98px;display:grid;place-items:center}#proto button+button.sep{border-left:1px solid #0004}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="proto" aria-label="Prototype controls"></nav>
+<script>
+{
+const VAR={a:'List',b:'Tiles',c:'Scoresheet'},COUNTS=[2,3,4,5,6,8,10,12,16],MERGE=10000;
+const NAMES=['Alice','Bruno','Chloé','David','Player 5','Farid','Grandma','Hugo','Inès','Jo','Karim','Léa','Player 13','Nora','Oscar','Paul'];
+const COL=[['#c62828','#fff'],['#1565c0','#fff'],['#f9c80e','#000'],['#2e7d32','#fff'],['#ef6c00','#000'],['#6a3fa0','#fff'],['#26c6da','#000'],['#37474f','#fff']];
+const $=s=>document.querySelector(s),app=$('#app');
+let S,timer,holdT,held=false;
+
+// ---------- state (values are hundredths, so 2 decimals stay exact)
+function reset(v,m,n){
+  S={v,m,n,entries:[],rounds:[],open:Array(n).fill(null),fix:null,sel:null,buf:'',fresh:true,edit:null,hist:false,undo:null,merge:0};
+  if(m==='free')for(let i=0;i<n*3;i++)S.entries.push({p:(i*3+(i/n|0))%n,v:((i*7)%11+1)*100*(i%9===8?-1:1)});
+  else for(let r=0;r<3;r++)S.rounds.push(S.open.map((_,p)=>(p+r)%7===6?null:(((p*13+r*17)%29)-6)*100));
+  if(v==='c'||(v==='a'&&m==='rounds'))S.sel=0;
+}
+const total=p=>S.entries.reduce((a,e)=>e.p===p?a+e.v:a,0)+S.rounds.reduce((a,r)=>a+(r[p]||0),0);
+const rank=p=>1+S.open.filter((_,q)=>total(q)>total(p)).length;
+const fmt=v=>v==null?'–':(v<0?'−':'')+(Math.abs(v)/100).toFixed(2).replace(/\.?0+$/,m=>m[0]==='.'?'':m).replace(/\.00$/,'');
+const sign=v=>(v>0?'+':'')+fmt(v);
+const parse=b=>/\d/.test(b)?Math.round(parseFloat(b)*100):null;
+const raw=v=>v==null?'':String(v/100);
+const show=b=>b.replace('-','−')||'–';
+const row=()=>S.fix?S.fix.vals:S.open;
+const snap=()=>S.undo=JSON.stringify([S.entries,S.rounds,S.open]);
+const merging=()=>S.merge&&Date.now()-S.merge<MERGE?S.entries.at(-1):null;
+
+function bump(p,d){
+  let e=merging();S.undo=null;
+  if(e&&e.p===p){e.v+=d*100;}else S.entries.push({p,v:d*100});
+  S.merge=Date.now();
+  if(!S.entries.at(-1).v){S.entries.pop();S.merge=0;}
+  clearTimeout(timer);timer=setTimeout(()=>{S.merge=0;draw()},MERGE);
+}
+function select(p){S.sel=p;S.buf=S.m==='rounds'&&p!=null?raw(row()[p]):'';S.fresh=true;S.edit=null}
+const ACT={
+  bump:(p,d)=>bump(+p,+d),
+  pick:p=>select(+p),
+  drop:()=>select(null),
+  entry:i=>{const e=S.entries[i];S.merge=0;S.sel=e.p;S.edit=+i;S.buf=raw(e.v);S.fresh=true;S.hist=false},
+  key(k){
+    let b=S.fresh&&/[\d.]/.test(k)?'':S.buf;S.fresh=false;
+    if(k==='<')b=b.slice(0,-1);
+    else if(k==='-')b=b[0]==='-'?b.slice(1):'-'+b;
+    else if(k==='.')b=b.includes('.')?b:(/\d/.test(b)?b:b+'0')+'.';
+    else if(!/\.\d\d$/.test(b)&&b.length<8)b=b.replace(/^(-?)0$/,'$1')+k;
+    S.buf=b;
+    if(S.m==='rounds'){row()[S.sel]=parse(b);S.undo=null}
+  },
+  add(s){const v=parse(S.buf);if(!v)return;snap();S.merge=0;S.entries.push({p:S.sel,v:v*s});select(S.v==='c'?S.sel:null)},
+  save(){const v=parse(S.buf);if(!v)return;snap();S.entries[S.edit].v=v;select(S.v==='c'?S.sel:null)},
+  del(){snap();S.entries.splice(S.edit,1);S.merge=0;select(S.v==='c'?S.sel:null)},
+  step(d){const q=S.sel+ +d;select(q>=0&&q<S.n?q:null)},
+  close(){
+    if(row().every(v=>v==null))return;
+    snap();
+    if(S.fix){S.rounds[S.fix.i]=S.fix.vals;S.fix=null}else{S.rounds.push(S.open);S.open=Array(S.n).fill(null)}
+    select(S.v==='b'?null:0);
+  },
+  fix(i,p){if(S.fix?.i!==+i)S.fix={i:+i,vals:[...S.rounds[i]]};S.hist=false;select(S.v==='b'?null:+(p||0))},
+  cancel(){S.fix=null;select(S.v==='b'?null:0)},
+  hist(){S.hist=!S.hist},
+  undo(){[S.entries,S.rounds,S.open]=JSON.parse(S.undo);S.undo=null;S.fix=null;S.merge=0;select(S.v==='c'||(S.v==='a'&&S.m==='rounds')?0:null)},
+  // prototype bar
+  var(d){const k=Object.keys(VAR);go(k[(k.indexOf(S.v)+ +d+3)%3],S.m,S.n)},
+  mode(){go(S.v,S.m==='free'?'rounds':'free',S.n)},
+  count(d){const i=COUNTS.indexOf(S.n)+ +d;go(S.v,S.m,COUNTS[(i+COUNTS.length)%COUNTS.length])},
+};
+
+// ---------- shared pieces
+const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const filled=()=>row().filter(v=>v!=null).length;
+const head=()=>`<header><h1>${S.m==='free'?'Carcassonne':'Rummy'}${S.m==='rounds'?`<small>${S.fix?'Correcting round '+(S.fix.i+1):'Round '+(S.rounds.length+1)}</small>`:''}</h1>${S.undo?btn('undo','Undo'):''}${S.fix?btn('cancel','Cancel'):S.v==='c'?'':btn('hist','History')}</header>`;
+function keys(kind){
+  const d=(...k)=>k.map(x=>btn('key:'+x,x)).join('');
+  const c={free:['<','Subtract','add:-1','Add','add:1'],fix:['<','±','key:-','Save','save'],rounds:['<','±','key:-',S.sel===S.n-1?'Done':'Next','step:1']}[kind];
+  const off=kind!=='rounds'&&!parse(S.buf)?'disabled':'';
+  return `<div class="keys">${d(1,2,3)}${btn('key:<','Delete','fn')}${d(4,5,6)}${btn(c[2],c[1],'fn',kind==='free'?off:'')}${d(7,8,9)}${btn(c[4],c[3],'go t',off)}${btn('key:.','.')}${btn('key:0','0','w')}</div>`;
+}
+function freePad(){
+  const v=parse(S.buf),t=total(S.sel),ed=S.edit!=null;
+  return `<div class="pad"><div class="top"><b>${NAMES[S.sel]} <span style="font-weight:400;color:var(--dim)">${ed?'was '+sign(S.entries[S.edit].v):fmt(t)}</span></b><output>${S.buf?show(S.buf):'0'}</output>${ed?btn('del','Delete entry')+(S.v==='c'?btn('pick:'+S.sel,'Cancel'):''):''}</div>${keys(ed?'fix':'free')}</div>`;
+}
+const closeBtn=()=>btn('close',S.fix?`Save round ${S.fix.i+1}`:`Close round ${S.rounds.length+1}<span style="font-weight:400"> (${filled()} of ${S.n} scored)</span>`,'big',filled()?'':'disabled');
+const over=x=>`<div class="scrim" data-a="shut">${x}</div>`;
+ACT.shut=()=>{S.hist=false;if(S.m==='free')select(null)};
+function history(){
+  if(S.m==='rounds')return over(`<div class="sheet"><header><h1>History</h1>${btn('hist','Close')}</header><main>${table(false)}</main></div>`);
+  const run=Array(S.n).fill(0),l=S.entries.map((e,i)=>btn('entry:'+i,`<span>${NAMES[e.p]}</span><b>${sign(e.v)}</b><i>${fmt(run[e.p]+=e.v)}</i>`)).reverse();
+  return over(`<div class="sheet"><header><h1>History</h1>${btn('hist','Close')}</header><main class="log">${l.join('')}</main></div>`);
+}
+const sheetPad=()=>S.sel!=null?over(`<div class="sheet">${freePad()}</div>`):'';
+
+// ---------- A: one row per player
+function A(){
+  if(S.m==='free'){const e=merging();return head()+`<main>${S.open.map((_,p)=>`<div class="row f"><span class="rk">${rank(p)}</span>${btn('pick:'+p,NAMES[p],'nm')}${btn(`bump:${p}:-1`,'−','st',`data-hold aria-label="${NAMES[p]} minus 1"`)}${btn('pick:'+p,fmt(total(p))+(e?.p===p?`<span class="dl">${sign(e.v)}</span>`:''),'tt')}${btn(`bump:${p}:1`,'+','st',`data-hold aria-label="${NAMES[p]} plus 1"`)}</div>`).join('')}</main>`+sheetPad()}
+  return head()+`<main>${S.open.map((_,p)=>btn('pick:'+p,`<span class="rk">${rank(p)}</span><span class="nm" style="display:flex;align-items:center">${NAMES[p]}</span><span class="tt">${fmt(total(p))}</span><span class="cell">${S.sel===p?show(S.buf):fmt(row()[p])}</span>`,'row r',S.sel===p?'data-sel':'')).join('')}</main>`+
+    (S.sel!=null?`<div class="pad">${keys('rounds')}</div>`:'')+`<div class="acts">${closeBtn()}</div>`;
+}
+// ---------- B: the screen is made of tiles
+const col=p=>`--c:${COL[p%8][0]};--t:${COL[p%8][1]}`;
+function B(){
+  const c=S.n<=3?1:S.n<=8?2:3,fs=S.n<=3?84:S.n<=4?64:S.n<=8?46:34,e=merging(),f=S.m==='free';
+  const tiles=`<main><div class="tiles" style="grid-template-columns:repeat(${c},1fr);--fs:${fs}px">${S.open.map((_,p)=>`<div class="tile" style="${col(p)};${p===S.n-1&&S.n%c?`grid-column:span ${c-(S.n-1)%c}`:''}">${
+    f?`<div class="half">${btn(`bump:${p}:-1`,'−','',`data-hold aria-label="${NAMES[p]} minus 1"`)}${btn(`bump:${p}:1`,'+','',`data-hold aria-label="${NAMES[p]} plus 1"`)}</div>`:btn('pick:'+p,'','',`aria-label="Score for ${NAMES[p]}"`)
+  }<span class="n">${NAMES[p]}${rank(p)===1?' ★':''}</span>${f?btn('pick:'+p,fmt(total(p)),'v'):`<span class="v" style="pointer-events:none">${fmt(total(p))}</span>`}<span class="d">${f?(e?.p===p?sign(e.v):''):row()[p]==null?'':'this round '+sign(row()[p])}</span></div>`).join('')}</div></main>`;
+  if(f)return head()+tiles+sheetPad();
+  const p=S.sel;
+  return head()+tiles+`<div class="acts">${filled()<S.n?btn('pick:'+row().findIndex(v=>v==null),'Enter scores','big'+(filled()?' alt':'')):''}${filled()?closeBtn():''}</div>`+
+    (p==null?'':`<div class="one" style="${col(p)}"><div class="hd">${btn('drop','All players')}${p?btn('step:-1','‹ '+NAMES[p-1]):''}</div><div class="mid"><h2>${NAMES[p]}</h2><strong>${show(S.buf)}</strong><span>Total ${fmt(total(p))}, player ${p+1} of ${S.n}</span></div><div class="pad">${keys('rounds')}</div></div>`);
+}
+// ---------- C: paper scoresheet, keypad always there
+function table(live){
+  const on=p=>live&&S.sel===p?'on':'',hd=`<thead><tr><th class="k"></th>${S.open.map((_,p)=>`<th class="${on(p)} ${rank(p)===1?'lead':''}">${live?btn('pick:'+p,`<span>${NAMES[p]}</span><strong>${fmt(total(p))}</strong>`):`<span>${NAMES[p]}</span><strong>${fmt(total(p))}</strong>`}</th>`).join('')}</tr></thead>`;
+  let body='';
+  if(S.m==='rounds'){
+    const cell=(p,v,a)=>`<td>${btn(a,v,live&&S.sel===p&&a.startsWith('pick')?'cur':'')}</td>`;
+    const edit=(k)=>`<tr class="open"><th class="k">${k}</th>${row().map((v,p)=>cell(p,S.sel===p?show(S.buf):fmt(v),'pick:'+p)).join('')}</tr>`;
+    body=S.rounds.map((r,i)=>live&&S.fix?.i===i?edit(i+1):`<tr><th class="k">${i+1}</th>${r.map((v,p)=>cell(p,fmt(v),`fix:${i}:${p}`)).join('')}</tr>`).join('')+(live&&!S.fix?edit(S.rounds.length+1):'');
+  }else{
+    const cols=S.open.map((_,p)=>S.entries.map((e,i)=>({...e,i})).filter(e=>e.p===p)),h=Math.max(...cols.map(c=>c.length));
+    for(let r=0;r<=h;r++)body+=`<tr><th class="k"></th>${cols.map((c,p)=>`<td>${c[r]?btn('entry:'+c[r].i,sign(c[r].v),S.edit===c[r].i?'cur':''):r===c.length?btn('pick:'+p,S.sel===p&&S.edit==null?show(S.buf):'',S.sel===p&&S.edit==null?'cur':'',`aria-label="Add for ${NAMES[p]}"`):''}</td>`).join('')}</tr>`;
+  }
+  return `<table class="tb">${hd}<tbody>${body}</tbody></table>`;
+}
+const C=()=>head()+`<main>${table(true)}</main>`+(S.m==='free'?freePad():(S.sel!=null?`<div class="pad">${keys('rounds')}</div>`:'')+`<div class="acts">${closeBtn()}</div>`);
+
+// ---------- rendering: patch the DOM so scroll and held buttons survive
+function morph(a,b){
+  const x=[...a.childNodes],y=[...b.childNodes];
+  y.forEach((n,i)=>{
+    const o=x[i];
+    if(!o)a.append(n);
+    else if(o.nodeName!==n.nodeName)o.replaceWith(n);
+    else if(n.nodeType===3){if(o.data!==n.data)o.data=n.data}
+    else{for(const t of[...o.attributes])if(!n.hasAttribute(t.name))o.removeAttribute(t.name);for(const t of n.attributes)if(o.getAttribute(t.name)!==t.value)o.setAttribute(t.name,t.value);morph(o,n)}
+  });
+  x.slice(y.length).forEach(n=>n.remove());
+}
+function paint(el,html){const t=document.createElement(el.tagName);t.innerHTML=html;morph(el,t)}
+let last='';
+function draw(){
+  paint(app,{a:A,b:B,c:C}[S.v]()+(S.hist?history():''));
+  paint($('#proto'),btn('var:-1','‹','','aria-label="Previous variant"')+`<span class="var">${S.v.toUpperCase()} ${VAR[S.v]}</span>`+btn('var:1','›','','aria-label="Next variant"')+btn('mode',S.m==='free'?'Free':'Rounds','sep')+btn('count:-1','−','sep','aria-label="Fewer players"')+btn('count:1',S.n+' players +'));
+  const k=[S.sel,S.edit,S.rounds.length,S.entries.length,S.fix?.i]+'';
+  if(k!==last){last=k;app.querySelector('main [data-sel],main .cur')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+}
+function go(v,m,n){const h=`#${v}-${m}-${n}`;if(location.hash===h)load();else location.hash=h}
+function load(){
+  const [,v='a',m='free',n='5']=location.hash.match(/^#([abc])-(free|rounds)-(\d+)$/)||[];
+  reset(v,m,COUNTS.includes(+n)?+n:5);last='';draw();app.querySelectorAll('main').forEach(e=>e.scrollTo(0,0));
+}
+const run=a=>{const[f,...x]=a.split(':');ACT[f](...x);draw()};
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;
+  if(held){held=false;return}
+  if(b.dataset.a==='shut'&&ev.target!==b)return;
+  run(b.dataset.a);
+});
+document.addEventListener('pointerdown',ev=>{
+  held=false;clearTimeout(holdT);const b=ev.target.closest('[data-hold]');if(!b)return;
+  const a=b.dataset.a,tick=()=>{held=true;run(a);holdT=setTimeout(tick,110)};holdT=setTimeout(tick,450);
+});
+for(const e of['pointerup','pointercancel','blur'])window.addEventListener(e,()=>clearTimeout(holdT));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')run('var:-1');if(e.key==='ArrowRight')run('var:1')});
+window.addEventListener('hashchange',load);load();
+}
+</script>
+</body>
+</html>
