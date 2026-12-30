@@ -49,6 +49,18 @@ CI checks advisories (known vulnerabilities) only when dependencies change, and 
 
 Page tests compare HTML snapshots. After an intended change, review the new ones with [`cargo insta review`](https://insta.rs/docs/cli/) and commit them. CI never accepts changed snapshots.
 
+## Emulator checks
+
+`ci/device_checks.py` tries the app on a real Android system. A pull request that touches the app runs the short set on Android 16. The "Emulators" workflow, started by hand from the Actions tab, runs every check on the oldest and the latest Android versions. A failed check is retried once, and the report in the run's summary says so.
+
+With an emulator or a phone connected:
+
+```sh
+python3 ci/device_checks.py path/to/app.apk --full
+```
+
+The top of that file explains how to add a check.
+
 ## Updating Dioxus
 
-Dioxus is pinned to an exact version in `Cargo.toml`. `dx` is pinned in `.dx-version` and has its own version numbers, which Dependabot does not follow: check it by hand in each Dioxus update.
+Dioxus is pinned to an exact version in `Cargo.toml`. `dx` is pinned in `.dx-version` and has its own version numbers, which Dependabot does not follow: check it by hand in each Dioxus update, then run the "Emulators" workflow.

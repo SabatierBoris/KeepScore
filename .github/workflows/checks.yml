@@ -87,3 +87,42 @@ jobs:
           name: keepscore-dev-aarch64
           path: ${{ steps.build.outputs.apk }}
           if-no-files-found: error
+
+  # Skipped jobs count as passed, so `emulator` can be required even when the app did not change.
+  changes:
+    name: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: diff
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- Cargo.lock Cargo.toml .dx-version crates ci/device_checks.py .github; then
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  emulator:
+    name: emulator
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-apk
+        id: build
+        with:
+          arch: x86_64
+      - uses: ./.github/actions/device-checks
+        with:
+          apk: ${{ steps.build.outputs.apk }}
+          api-level: 36

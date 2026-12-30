@@ -4,3 +4,7 @@
 # Rust
 /target/
 *.snap.new
+
+# Emulator checks
+/results/
+__pycache__/
