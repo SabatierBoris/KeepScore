@@ -11,6 +11,7 @@ usually through `assert`. Use short=True only for what every pull request must p
 """
 import argparse
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -108,6 +109,15 @@ def tap(name, hold_ms=None):
 
 def back():
     sh("input keyevent KEYCODE_BACK")
+
+
+def brightness(x_part, y_part):
+    """How bright the screen is there, from 0 to 255. 0.5, 0.5 is the middle."""
+    data = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    width, height = struct.unpack("<II", data[:8])
+    pixels = len(data) - width * height * 4  # The header is longer on recent versions
+    start = pixels + (int(height * y_part) * width + int(width * x_part)) * 4
+    return sum(data[start:start + 3]) / 3
 
 
 def screenshot(name):
@@ -220,7 +230,18 @@ def back_gesture_goes_up_then_leaves():
 
 @check(short=True)
 def survives_dark_mode():
-    survives("cmd uimode night yes", "cmd uimode night no")
+    def everywhere(right):
+        # The page, then behind the status bar and the navigation bar
+        return all(right(brightness(0.4, y)) for y in (0.8, 0.003, 0.997))
+    open_match()
+    wait_until(lambda: everywhere(lambda value: value > 200), "light everywhere")
+    sh("cmd uimode night yes")
+    try:
+        see("Match")
+        wait_until(lambda: everywhere(lambda value: value < 60), "dark everywhere")
+    finally:
+        sh("cmd uimode night no")
+    wait_until(lambda: everywhere(lambda value: value > 200), "light again")
 
 
 @check()
