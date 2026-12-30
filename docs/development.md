@@ -19,6 +19,18 @@ The app also runs in a desktop window. **This is for development only and is nev
    dx serve --desktop --package app
    ```
 
+## Checks
+
+A pull request must pass these. Without the libraries above, drop `--all-features`: the tests are the same, but the desktop version is not checked.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --all-features --locked
+```
+
+Page tests compare HTML snapshots. After an intended change, review the new ones with [`cargo insta review`](https://insta.rs/docs/cli/) and commit them. CI never accepts changed snapshots.
+
 ## Updating Dioxus
 
 Dioxus is pinned to an exact version in `Cargo.toml`. `dx` is pinned in `.dx-version` and has its own version numbers. Check it by hand in each Dioxus update.
