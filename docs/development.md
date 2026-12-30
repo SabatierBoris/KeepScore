@@ -32,7 +32,7 @@ rustup target add aarch64-linux-android
 crates/app/android/build.sh aarch64
 ```
 
-`crates/app/android/` holds what replaces the defaults of `dx`: the manifest, the activity, extra resources and the version code.
+`crates/app/android/` holds what replaces the defaults of `dx`: the manifest, the activity, extra resources and the version code. The version code is the release count times 10, plus 2: raise it by 10 in the pull request that changes the version for a release.
 
 ## Checks
 

@@ -69,7 +69,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # With the release tags, for the version code
+          fetch-depth: 0
           persist-credentials: false
+      - name: Check the version code
+        run: ci/check_version_code.sh
       - uses: ./.github/actions/build-apk
         id: build
         with:
