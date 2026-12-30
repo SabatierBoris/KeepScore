@@ -48,6 +48,7 @@ class MainActivity : WryActivity() {
     // Called before the page loads
     override fun onWebViewCreate(webView: WebView) {
         this.webView = webView
+        webView.setBackgroundColor(Color.TRANSPARENT)
         webView.addJavascriptInterface(Phone(), "phone")
         applyConfiguration(resources.configuration)
     }
@@ -79,8 +80,8 @@ class MainActivity : WryActivity() {
         // Also picks light or dark icons for the system bars
         enableEdgeToEdge()
         val night = config.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        // Shows behind the system bars. Same colours as --background in style.css.
-        content().setBackgroundColor(if (night) Color.rgb(0x13, 0x13, 0x18) else Color.WHITE)
+        // Shows behind the system bars. A test checks that it matches --background in style.css.
+        content().setBackgroundColor(if (night) 0xFF121314.toInt() else 0xFFffffff.toInt())
         // The web view reads the text size only when it is created
         webView?.settings?.textZoom = (config.fontScale * 100).toInt()
     }
