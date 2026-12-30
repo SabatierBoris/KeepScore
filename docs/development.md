@@ -36,4 +36,4 @@ Page tests compare HTML snapshots. After an intended change, review the new ones
 
 ## Updating Dioxus
 
-Dioxus is pinned to an exact version in `Cargo.toml`. `dx` is pinned in `.dx-version` and has its own version numbers. Check it by hand in each Dioxus update.
+Dioxus is pinned to an exact version in `Cargo.toml`. `dx` is pinned in `.dx-version` and has its own version numbers, which Dependabot does not follow: check it by hand in each Dioxus update.
