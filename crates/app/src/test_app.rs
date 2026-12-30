@@ -18,7 +18,7 @@ use dioxus::{
 };
 use dioxus_html::{
     PlatformEventData, SerializedFormData, SerializedHtmlEventConverter, SerializedMouseData,
-    set_event_converter,
+    SerializedPointerData, set_event_converter,
 };
 use domain::{Time, in_memory::InMemoryStorage};
 use futures_util::FutureExt;
@@ -110,6 +110,14 @@ impl TestApp {
         self.send_event("click", name, SerializedMouseData::default());
     }
 
+    /// Holds the button called `name` long enough to be more than a tap, then lets go.
+    pub fn hold(&mut self, name: &str) {
+        self.send_event("pointerdown", name, pointer());
+        self.wait(500);
+        self.send_event("pointerup", name, pointer());
+        self.tap(name);
+    }
+
     /// Replaces the text of the field called `name`.
     pub fn type_into(&mut self, name: &str, text: &str) {
         self.send_event(
@@ -173,6 +181,19 @@ impl TestApp {
             self.dom.render_immediate(&mut self.page);
         }
     }
+}
+
+/// A finger somewhere on the screen. The type can only be built from what the web view sends.
+fn pointer() -> SerializedPointerData {
+    serde_json::from_value(serde_json::json!({
+        "alt_key": false, "ctrl_key": false, "meta_key": false, "shift_key": false,
+        "button": 0, "buttons": 1, "client_x": 0.0, "client_y": 0.0, "offset_x": 0.0,
+        "offset_y": 0.0, "page_x": 0.0, "page_y": 0.0, "screen_x": 0.0, "screen_y": 0.0,
+        "pointer_id": 1, "width": 1.0, "height": 1.0, "pressure": 0.5,
+        "tangential_pressure": 0.0, "tilt_x": 0, "tilt_y": 0, "twist": 0,
+        "pointer_type": "touch", "is_primary": true,
+    }))
+    .unwrap()
 }
 
 /// Records the scripts the app runs, and can send messages back to them.

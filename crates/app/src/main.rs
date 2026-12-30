@@ -2,6 +2,7 @@ use dioxus::prelude::*;
 
 mod components;
 mod i18n;
+mod keypad;
 mod navigation;
 mod pages;
 mod platform;

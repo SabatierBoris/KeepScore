@@ -2,6 +2,8 @@
 
 use dioxus::prelude::*;
 
+use crate::i18n::text;
+
 /// The sheets that are open, the last one on top. Back closes them before leaving the page.
 #[derive(Clone, Copy)]
 pub struct Sheets(Signal<Vec<(ScopeId, EventHandler)>>);
@@ -26,7 +28,14 @@ impl Sheets {
 ///
 /// The parent shows and hides it. When its title changes, screen readers read it again.
 #[component]
-pub fn Sheet(title: String, on_close: EventHandler, children: Element) -> Element {
+pub fn Sheet(
+    title: String,
+    on_close: EventHandler,
+    /// The ID of the element that opened it, which gets the focus back. By default, it is the
+    /// one that has the focus.
+    opener: Option<String>,
+    children: Element,
+) -> Element {
     let Sheets(mut sheets) = use_context();
     let scope = dioxus::core::current_scope_id();
     use_hook(|| sheets.write().push((scope, on_close)));
@@ -41,7 +50,11 @@ pub fn Sheet(title: String, on_close: EventHandler, children: Element) -> Elemen
 
     // The page changes before this runs, so the last dialog is this one
     use_hook(|| {
-        document::eval("(window.sheetOpeners ??= []).push(document.activeElement)");
+        let opener = match opener {
+            Some(id) => format!("document.getElementById({id:?})"),
+            None => "document.activeElement".to_string(),
+        };
+        document::eval(&format!("(window.sheetOpeners ??= []).push({opener})"));
     });
     use_effect(use_reactive!(|title| {
         let _ = title;
@@ -65,7 +78,10 @@ pub fn Sheet(title: String, on_close: EventHandler, children: Element) -> Elemen
             // Around the sheet
             onclick: move |_| on_close.call(()),
             div { class: "sheet", onclick: |event| event.stop_propagation(),
-                h2 { {title.clone()} }
+                div { class: "sheet-top",
+                    h2 { {title.clone()} }
+                    button { class: "icon", aria_label: text!("close"), onclick: move |_| on_close.call(()), "✕" }
+                }
                 {children}
             }
         }

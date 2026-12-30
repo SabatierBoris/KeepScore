@@ -104,6 +104,12 @@ pub fn number(hundredths: i64) -> String {
     format_number(language(), hundredths)
 }
 
+/// What stands between the whole part and the decimals, such as "." or ",".
+pub fn decimal_separator() -> String {
+    let number = number(110);
+    number.trim_matches('1').to_string()
+}
+
 /// The day of a time in milliseconds since 1970, such as "30 Dec 2026", where the phone is.
 pub fn date(milliseconds: i64) -> String {
     format_date(language(), milliseconds, TimeZone::system())

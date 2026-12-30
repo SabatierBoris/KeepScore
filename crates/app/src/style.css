@@ -81,6 +81,8 @@ button {
     font: inherit;
     font-weight: 500;
     touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 button:disabled {
@@ -252,6 +254,99 @@ dialog:focus-visible {
     padding: 1rem;
 }
 
+.sheet-top {
+    display: flex;
+    align-items: center;
+}
+
+.sheet-top h2 {
+    flex: 1;
+}
+
+.popup {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.popup output {
+    display: block;
+    font-size: 2.25rem;
+    font-weight: 600;
+    text-align: end;
+}
+
+.presets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+    gap: 6px;
+}
+
+.presets button {
+    border: 2px solid var(--accent);
+    font-size: 1.125rem;
+}
+
+.keypad {
+    display: grid;
+    grid-template-areas:
+        ". . . delete"
+        ". . . sign"
+        ". . . done"
+        "point zero zero done";
+    grid-template-columns: 1fr 1fr 1fr 1.3fr;
+    gap: 6px;
+}
+
+.keypad button {
+    padding: 0;
+    background: var(--soft);
+    color: var(--text);
+    font-size: 1.375rem;
+}
+
+.keypad button:active {
+    background: var(--selected);
+}
+
+.keypad .point {
+    grid-area: point;
+}
+
+.keypad .zero {
+    grid-area: zero;
+}
+
+.keypad .delete {
+    grid-area: delete;
+}
+
+.keypad .sign {
+    grid-area: sign;
+}
+
+.keypad .done {
+    grid-area: done;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+}
+
+.keypad .done:disabled {
+    background: var(--soft);
+    color: var(--dim);
+}
+
+@media (orientation: landscape) {
+    /* The presets beside the keypad */
+    .popup {
+        grid-template-columns: 1fr 1.2fr;
+    }
+
+    .presets {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 .form {
     display: grid;
     gap: 0.5rem;
@@ -359,7 +454,7 @@ dialog:focus-visible {
     grid-row: 1;
 }
 
-.count button {
+.count .step {
     align-self: center;
     height: 64px;
     margin-top: clamp(
@@ -372,19 +467,21 @@ dialog:focus-visible {
     font-size: 1.75rem;
 }
 
-.count button:active {
+.count .step:active {
     background: var(--selected);
 }
 
-.count button:first-child {
+.count .step:first-child {
     grid-column: 1;
 }
 
-.count button:last-child {
+.count .step:last-child {
     grid-column: 3;
 }
 
-.count strong {
+.count .total {
+    padding: 0;
+    color: var(--text);
     grid-column: 1 / -1;
     justify-self: center;
     font-size: min(var(--size), 100cqw / var(--width));

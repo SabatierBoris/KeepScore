@@ -127,6 +127,10 @@ impl State {
         self.change(|open| open.tap(player, by, now()))
     }
 
+    pub fn add(&mut self, player: PlayerNumber, score: Score) -> Result<(), Refusal> {
+        self.change(|open| open.add(player, score, now()))
+    }
+
     /// Changes the open Match and saves it, unless the rules refuse.
     fn change(
         &mut self,
