@@ -17,3 +17,6 @@ Variant D follows the original KeepScore: one card per player, one column in
 portrait and two in landscape. Holding + or - opens a popup with preset amounts
 that add up. The original's defaults (-1, +1, +5, +10) come from
 `CONSTANT_pref_button_*_default` in its `res/values/strings.xml`.
+
+Decided since: the presets are +1, +5, +10 and +20. Tap a player's name to change
+the name or the optional colour.
