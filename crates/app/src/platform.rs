@@ -62,18 +62,3 @@ impl BackPresses {
         self.0.recv::<bool>().await.is_ok()
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::test_app::TestApp;
-
-    #[test]
-    fn the_screen_stays_awake_only_while_a_match_is_open() {
-        let mut app = TestApp::at("/match");
-        assert!(app.last_call("keepScreenAwake").ends_with("(true)"));
-
-        app.press_back();
-
-        assert!(app.last_call("keepScreenAwake").ends_with("(false)"));
-    }
-}

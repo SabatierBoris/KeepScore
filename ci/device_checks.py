@@ -142,7 +142,8 @@ def restart():
 
 def open_match():
     restart()
-    tap("Open a Match")
+    tap("New Match")
+    tap("Start")
     see("Match")
 
 
@@ -337,7 +338,18 @@ def stays_awake_only_on_a_match():
 
 
 # --- Playing ---
-# A short Match in each mode goes here, with short=True.
+
+@check(short=True)
+def plays_free_scoring():
+    open_match()
+    tap("Player 1: plus 1")
+    tap("Player 1: plus 1")
+    see("+2")  # The bubble
+    see("2")
+    tap("Player 2: minus 1")
+    see("-1")
+    tap("Player 2: plus 1")
+    see("0")
 
 
 # --- Accessibility ---

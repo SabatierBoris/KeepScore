@@ -3,13 +3,41 @@
 # Needs review
 match-list-title = Parties
 # Needs review
-match-list-open = Ouvrir une partie
+new-match-title = Nouvelle partie
+# Needs review
+new-match-start = Commencer
+# Needs review
+game = Jeu
+# Needs review
+players = Joueurs
+# Needs review
+player-default-name = Joueur { $number }
+# Needs review
+player-add = Ajouter un joueur
+# Needs review
+player-remove = Retirer { $player }
+# Needs review
+refused-player-count = Une partie compte de { $least } à { $most } joueurs.
+# Needs review
+refused-name-length = Un nom compte { $most } caractères au maximum.
+# Needs review
+refused-score = Un score est compris entre { $least } et { $most }.
+
 # Needs review
 match-title = Partie
 # Needs review
-match-total = Total { $total }
+rank = Rang { $rank }
 # Needs review
-match-last-changed = Dernière modification le { $date }
+last-changed = Dernier score modifié
+# Needs review
+minus-one = { $player } : moins 1
+# Needs review
+plus-one = { $player } : plus 1
+# Needs review
+latest-scores = Derniers scores de { $player }
+# Needs review
+total-spoken = { $player }, { $total }
+
 # Needs review
 about-title = À propos
 

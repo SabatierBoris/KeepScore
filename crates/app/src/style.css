@@ -60,6 +60,12 @@ h1 {
     font-weight: 600;
 }
 
+h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
 a,
 button {
     display: inline-flex;
@@ -67,8 +73,225 @@ button {
     justify-content: center;
     min-width: 48px;
     min-height: 48px;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 12px;
+    background: none;
     color: var(--accent);
+    font: inherit;
+    font-weight: 500;
     touch-action: manipulation;
+}
+
+button:disabled {
+    color: var(--dim);
+}
+
+.primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    text-decoration: none;
+}
+
+input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--outline);
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+}
+
+::placeholder {
+    color: var(--dim);
+    opacity: 1;
+}
+
+[role="alert"] {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    background: var(--warning);
+    color: var(--on-warning);
+}
+
+.form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 40rem;
+}
+
+.field {
+    display: flex;
+}
+
+/* Only for screen readers */
+.spoken-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.cards {
+    display: grid;
+    gap: 8px;
+    margin: 0 -0.5rem;
+}
+
+@media (orientation: landscape) {
+    .cards {
+        /* At most two columns, and one if the text is too large for two */
+        grid-template-columns: repeat(auto-fit, minmax(max(20rem, 40%), 1fr));
+    }
+}
+
+.card {
+    display: grid;
+    grid-template-columns: 1fr 3.5rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+    min-height: 48px;
+    padding: 0 0.5rem;
+}
+
+.strip h2 {
+    flex: 1 1 5rem;
+}
+
+.rank {
+    min-width: 1.25rem;
+    color: var(--dim);
+}
+
+.last-changed {
+    flex: none;
+    width: 20px;
+    height: 12px;
+    background: var(--accent);
+    clip-path: polygon(0 50%, 30% 0, 100% 0, 100% 100%, 30% 100%);
+}
+
+/* Always there, so that the name does not move when the bubble appears */
+.bubble-place {
+    flex: none;
+    margin-inline-start: auto;
+    min-width: 3.5rem;
+    text-align: end;
+}
+
+.bubble {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 1rem;
+    font-weight: 600;
+}
+
+.positive {
+    color: var(--positive);
+}
+
+.negative {
+    color: var(--negative);
+}
+
+/* − and + stand on each side of the Total. If it is too wide, they move below it: the margin
+   is either 0 or its line height, as the factor turns any missing pixel into a large number.
+   --width is the width of the Total in em. */
+.count {
+    --size: 3rem;
+    --line-height: max(3.5rem, 64px);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 64px 1fr 64px;
+    padding-bottom: 8px;
+    margin-inline: 8px;
+}
+
+.count > * {
+    grid-row: 1;
+}
+
+.count button {
+    align-self: center;
+    height: 64px;
+    margin-top: clamp(
+        0px,
+        (var(--width) * var(--size) + 136px - 100cqw) * 999,
+        var(--line-height)
+    );
+    background: var(--soft);
+    color: var(--text);
+    font-size: 1.75rem;
+}
+
+.count button:active {
+    background: var(--selected);
+}
+
+.count button:first-child {
+    grid-column: 1;
+}
+
+.count button:last-child {
+    grid-column: 3;
+}
+
+.count strong {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: min(var(--size), 100cqw / var(--width));
+    font-weight: 600;
+    line-height: var(--line-height);
+    white-space: nowrap;
+}
+
+.latest {
+    position: relative;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    border-inline-start: 1px solid var(--line);
+}
+
+/* Shows as many whole lines as fit: the others wrap into a second column, out of sight */
+.latest ul {
+    position: absolute;
+    inset: 4px;
+    display: flex;
+    flex-flow: column wrap;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+    text-align: end;
+    list-style: none;
+}
+
+.latest li {
+    width: 100%;
+}
+
+/* Large text on a narrow screen: the name takes the whole width */
+@media (max-width: 15rem) {
+    .strip {
+        grid-column: 1 / -1;
+    }
+
+    .latest {
+        grid-row: 2;
+    }
 }
 
 :focus-visible {

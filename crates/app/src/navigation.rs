@@ -3,7 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::{
-    pages::{About, Match, MatchList},
+    pages::{About, Match, MatchList, NewMatch},
     platform,
 };
 
@@ -13,6 +13,8 @@ pub enum Route {
     #[layout(Frame)]
         #[route("/")]
         MatchList {},
+        #[route("/new")]
+        NewMatch {},
         #[route("/match")]
         Match {},
         #[route("/about")]
@@ -24,7 +26,7 @@ impl Route {
     pub fn parent(&self) -> Option<Route> {
         match self {
             Route::MatchList {} => None,
-            Route::Match {} | Route::About {} => Some(Route::MatchList {}),
+            Route::NewMatch {} | Route::Match {} | Route::About {} => Some(Route::MatchList {}),
         }
     }
 }
