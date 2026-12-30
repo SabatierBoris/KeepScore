@@ -61,3 +61,25 @@ jobs:
           else
             cargo deny --locked check advisories
           fi
+
+  android:
+    name: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-apk
+        id: build
+        with:
+          arch: aarch64
+      - name: Check the APK
+        run: ci/check_apk.sh "$APK" info.sabatier.keepscore.dev "$(cat crates/app/android/version-code)"
+        env:
+          APK: ${{ steps.build.outputs.apk }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: keepscore-dev-aarch64
+          path: ${{ steps.build.outputs.apk }}
+          if-no-files-found: error
