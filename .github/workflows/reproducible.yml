@@ -2,7 +2,8 @@ name: Reproducible build
 
 # Builds the release APK from scratch on two machines and compares the results
 on:
-  workflow_dispatch:
+  push:
+    branches: [tmp-reproducible-trial]
 
 permissions:
   contents: read
