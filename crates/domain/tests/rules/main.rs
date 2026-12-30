@@ -4,10 +4,15 @@
 mod free_scoring;
 mod new_match;
 mod ranking;
+mod restore;
+mod saver;
 
 use domain::{Match, Name, NewMatch, OpenMatch, PlayerNumber, Score};
 
 pub const NOW: i64 = 1_798_632_000_000;
+
+/// The ID of every Match in these tests.
+pub const ID: u128 = 0x3b;
 
 pub fn name(text: &str) -> Option<Name> {
     Name::new(text).unwrap()
@@ -23,7 +28,7 @@ pub fn match_of(players: usize) -> OpenMatch {
         game: None,
         players: vec![None; players],
     };
-    OpenMatch::new(Match::new(new, NOW).unwrap())
+    OpenMatch::new(Match::new(ID.into(), new, NOW).unwrap())
 }
 
 /// The number of a Player, counting from 0 in table order.

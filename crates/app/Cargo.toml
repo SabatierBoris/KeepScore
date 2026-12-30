@@ -19,8 +19,10 @@ icu_decimal.workspace = true
 icu_locale_core.workspace = true
 jiff.workspace = true
 tokio = { workspace = true, features = ["time"] }
+uuid = { workspace = true, features = ["v4"] }
 
 [dev-dependencies]
+domain = { workspace = true, features = ["in-memory"] }
 dioxus-html = { workspace = true, features = ["serialize"] }
 dioxus-ssr.workspace = true
 fluent-syntax.workspace = true

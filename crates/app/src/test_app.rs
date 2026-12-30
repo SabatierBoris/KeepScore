@@ -5,6 +5,7 @@ use std::{
     cell::{Cell, RefCell},
     collections::VecDeque,
     rc::Rc,
+    sync::Arc,
     task::{Context, Poll, Waker},
     time::Duration,
 };
@@ -19,12 +20,16 @@ use dioxus_html::{
     PlatformEventData, SerializedFormData, SerializedHtmlEventConverter, SerializedMouseData,
     set_event_converter,
 };
-use domain::Time;
+use domain::{Time, in_memory::InMemoryStorage};
 use futures_util::FutureExt;
 use serde_json::Value;
 use tokio::runtime::{Builder, Runtime};
 
-use crate::{App, test_dom::TestDom};
+use crate::{
+    App,
+    state::{State, Storage},
+    test_dom::TestDom,
+};
 
 thread_local! {
     static NOW: Cell<Time> = const { Cell::new(1_798_632_000_000) };
@@ -42,11 +47,21 @@ pub struct TestApp {
     /// Makes the app's timers follow the time of the test.
     timers: Runtime,
     web_view: WebView,
+    pub storage: Arc<InMemoryStorage>,
 }
 
 impl TestApp {
     /// The app, opened at `path`.
     pub fn at(path: &'static str) -> Self {
+        Self::with_storage(path, Arc::default())
+    }
+
+    /// Closes the app and opens it again, with what it saved.
+    pub fn restart(self) -> Self {
+        Self::with_storage("/", self.storage)
+    }
+
+    pub fn with_storage(path: &'static str, storage: Arc<InMemoryStorage>) -> Self {
         #[component]
         fn AppAt(path: &'static str) -> Element {
             rsx! {
@@ -59,7 +74,8 @@ impl TestApp {
 
         let web_view = WebView::default();
         let dom = VirtualDom::new_with_props(AppAt, AppAtProps { path })
-            .with_root_context(Rc::new(web_view.clone()) as Rc<dyn Document>);
+            .with_root_context(Rc::new(web_view.clone()) as Rc<dyn Document>)
+            .with_root_context(Storage(storage.clone()));
         set_event_converter(Box::new(SerializedHtmlEventConverter));
         let mut timers = Builder::new_current_thread();
         timers.enable_time().start_paused(true);
@@ -68,8 +84,12 @@ impl TestApp {
             page: TestDom::default(),
             timers: timers.build().unwrap(),
             web_view,
+            storage,
         };
-        app.dom.rebuild(&mut app.page);
+        {
+            let _runtime = app.timers.enter();
+            app.dom.rebuild(&mut app.page);
+        }
         app.settle();
         app.change_languages(&["en-US"]);
         app
@@ -137,9 +157,18 @@ impl TestApp {
             .clone()
     }
 
-    /// Runs effects and tasks until nothing is left to do.
+    /// Runs effects and tasks until nothing is left to do, and everything is saved.
     fn settle(&mut self) {
-        let _timers = self.timers.enter();
+        self.run_tasks();
+        let saver = self
+            .dom
+            .in_scope(ScopeId::APP, || consume_context::<State>().saver());
+        self.timers.block_on(saver.finish());
+        self.run_tasks();
+    }
+
+    fn run_tasks(&mut self) {
+        let _runtime = self.timers.enter();
         while self.dom.wait_for_work().now_or_never().is_some() {
             self.dom.render_immediate(&mut self.page);
         }

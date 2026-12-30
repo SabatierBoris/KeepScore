@@ -5,6 +5,18 @@
 
 use dioxus::{document::Eval, prelude::*};
 
+/// The folder that holds everything the app keeps.
+#[cfg_attr(test, allow(dead_code, reason = "tests keep Matches in memory"))]
+pub fn data_folder() -> std::path::PathBuf {
+    // On Android, MainActivity sets the first one
+    let folder = std::env::var_os("KEEPSCORE_DATA").map(Into::into);
+    folder.unwrap_or_else(|| {
+        std::env::home_dir()
+            .unwrap_or_default()
+            .join(".local/share/keepscore-dev")
+    })
+}
+
 /// Calls one method of `MainActivity`'s `Phone`.
 fn call(method_and_arguments: &str) {
     document::eval(&format!("window.phone?.{method_and_arguments}"));

@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 
-// Not used yet: only sets up the dependency.
-use storage as _;
-
+mod components;
 mod i18n;
 mod navigation;
 mod pages;
@@ -15,8 +13,12 @@ mod test_dom;
 mod theme;
 mod wording;
 
+#[allow(deprecated, reason = "only without a platform, which is for tests")]
 fn main() {
-    dioxus::launch(App);
+    let matches = storage::MatchFolder::new(platform::data_folder().join("matches"));
+    LaunchBuilder::new()
+        .with_context(state::Storage(std::sync::Arc::new(matches)))
+        .launch(App);
 }
 
 #[component]

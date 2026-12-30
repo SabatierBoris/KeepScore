@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Process
+import android.system.Os
 import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -55,6 +56,8 @@ class MainActivity : WryActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The Rust code starts in super.onCreate, and cannot ask Android by itself
+        Os.setenv("KEEPSCORE_DATA", filesDir.path, true)
         super.onCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(this, back)
         applyConfiguration(resources.configuration)

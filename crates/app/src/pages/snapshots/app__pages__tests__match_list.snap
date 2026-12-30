@@ -2,4 +2,4 @@
 source: crates/app/src/pages/mod.rs
 expression: "TestApp::at(\"/\").html()"
 ---
-<main><h1>Matches</h1><div class="form"><a href="/new" class="primary">New Match</a><a href="/about">About</a></div></main>
+<p class="spoken-only" aria-live="polite"></p><main><h1>Matches</h1><div class="form"><a href="/new" class="primary">New Match</a><a href="/about">About</a></div></main>

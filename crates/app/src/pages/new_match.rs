@@ -2,6 +2,7 @@ use dioxus::prelude::*;
 use domain::{Match, Name, Refusal};
 
 use crate::{
+    components::Header,
     i18n::text,
     navigation::Route,
     state::State,
@@ -26,7 +27,7 @@ pub fn NewMatch() -> Element {
         };
 
     rsx! {
-        h1 { {text!("new-match-title")} }
+        Header { title: text!("new-match-title") }
         div { class: "form",
             input {
                 aria_label: text!("game"),

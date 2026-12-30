@@ -3,8 +3,10 @@
 use dioxus::prelude::*;
 
 use crate::{
+    components::SpokenWarning,
     pages::{About, Match, MatchList, NewMatch},
     platform,
+    state::State,
 };
 
 #[derive(Clone, Debug, PartialEq, Routable)]
@@ -34,6 +36,14 @@ impl Route {
 /// Around every page: connects the phone's Back to the router.
 #[component]
 fn Frame() -> Element {
+    let state = State::get();
+    // The app opens on the last Match, if there is one
+    use_hook(|| {
+        let first = router().current::<Route>() == Route::MatchList {};
+        if first && state.open_match().peek().is_some() {
+            navigator().replace(Route::Match {});
+        }
+    });
     let route = use_route::<Route>();
     // The phone handles Back itself on the first page, with its own animation for leaving.
     use_effect(use_reactive!(|route| {
@@ -50,6 +60,7 @@ fn Frame() -> Element {
     });
 
     rsx! {
+        SpokenWarning {}
         main {
             Outlet::<Route> {}
         }

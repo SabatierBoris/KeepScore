@@ -1,4 +1,7 @@
-//! Keeps Matches and preferences in JSON files.
+//! Keeps Matches in JSON files, one per Match. See `docs/adr/0001-matches-as-json-files.md`.
 
-// Not used yet: only sets up the dependency.
-use domain as _;
+mod envelope;
+mod match_file;
+mod match_folder;
+
+pub use match_folder::MatchFolder;

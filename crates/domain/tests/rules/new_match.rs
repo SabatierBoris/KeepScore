@@ -1,10 +1,11 @@
 use domain::{Match, Name, NewMatch, Refusal};
 
-use crate::{NOW, match_of, name, player, totals};
+use crate::{ID, NOW, match_of, name, player, totals};
 
 fn with_players(count: usize) -> Result<Match, Refusal> {
     let players = vec![None; count];
     Match::new(
+        ID.into(),
         NewMatch {
             game: None,
             players,

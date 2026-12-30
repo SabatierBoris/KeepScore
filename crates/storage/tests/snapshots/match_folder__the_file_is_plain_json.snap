@@ -1,0 +1,5 @@
+---
+source: crates/storage/tests/match_folder.rs
+expression: "fs::read_to_string(folder.file(&played())).unwrap()"
+---
+{"version":1,"sha256":"2eb2ff6f2839ecae2a503a4836940d5e4f63cd0f458651e814020ed32a8fa420","content":{"id":"00000000000000000000000000000abc","game":"Carcassonne","created_at":1798632000000,"changed_at":1798632000001,"next_player_number":3,"players":[{"number":1,"name":"Chloé \"C\"","starting_score":0.0},{"number":2,"name":null,"starting_score":0.0}],"entries":[{"player":1,"score":0.01},{"player":2,"score":-12.5},{"player":1,"score":999999.99},{"player":2,"score":-999999.99}]}}
