@@ -16,6 +16,9 @@ _Avoid_: Game, session, party
 Someone taking part in one Match, known only by a name or a number in that Match.
 _Avoid_: Profile, user, account
 
+**Player colour**:
+An optional colour given to a Player in one Match, usually that of their pieces. Several Players can share one.
+
 **Free scoring**:
 A Match mode in which any player's score can change at any time.
 
