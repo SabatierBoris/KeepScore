@@ -24,6 +24,10 @@ pub fn MatchSettings() -> Element {
 fn Fields(open: OpenMatch) -> Element {
     use_screen_awake();
     let mut state = State::get();
+    // The mode is the only refusal, and its choice is disabled then
+    let mut change = move |settings| {
+        let _ = state.change_settings(settings);
+    };
     let settings = open.current().settings().clone();
     let game = settings.game.as_ref().map_or("", Name::as_str).to_string();
 
@@ -40,12 +44,16 @@ fn Fields(open: OpenMatch) -> Element {
                     move |event: FormEvent| {
                         // The field does not accept more characters than a name can have
                         if let Ok(game) = Name::new(&event.value()) {
-                            state.change_settings(Settings { game, ..settings.clone() });
+                            change(Settings { game, ..settings.clone() });
                         }
                     }
                 },
             }
-            RulesFields { settings: settings.clone(), on_change: move |settings| state.change_settings(settings) }
+            RulesFields {
+                settings: settings.clone(),
+                mode_locked: open.current().has_scores(),
+                on_change: change,
+            }
             p { class: "note", {text!("starting-score-note")} }
         }
     }
@@ -89,6 +97,24 @@ mod tests {
         app.type_into("Game", " ");
         app.press_back();
         assert!(app.html().contains("<h1>Match</h1>"));
+    }
+
+    #[test]
+    fn the_mode_can_change_while_the_match_has_no_scores() {
+        let mut app = TestApp::at("/new");
+        app.tap("Start");
+        app.tap("Menu");
+        app.tap("Match settings");
+        assert!(!app.html().contains("only change"));
+        app.tap("Round scoring");
+        app.press_back();
+        assert!(app.html().contains("Round 1"));
+    }
+
+    #[test]
+    #[should_panic = "\"Round scoring\" is disabled"]
+    fn the_mode_is_locked_by_a_score() {
+        settings().tap("Round scoring");
     }
 
     #[test]

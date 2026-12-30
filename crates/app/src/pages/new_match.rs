@@ -141,14 +141,17 @@ mod tests {
     #[test]
     fn the_rules_are_shown_in_one_line_and_can_be_changed() {
         let mut app = TestApp::at("/new");
-        app.tap("Highest Total wins, starts at 0 Change");
+        app.tap("Free scoring, highest Total wins, starts at 0 Change");
         app.tap("Lowest Total");
         app.tap("Starting score 0");
         app.tap("5");
         app.tap("OK");
         insta::assert_snapshot!(app.html());
         app.tap("OK");
-        assert!(app.html().contains("Lowest Total wins, starts at 5"));
+        assert!(
+            app.html()
+                .contains("Free scoring, lowest Total wins, starts at 5")
+        );
         app.tap("Start");
         app.tap("Player 1: plus 1");
         let html = app.html();

@@ -1,7 +1,7 @@
 //! The fields for what the user chooses about a Match, in the form and in its settings.
 
 use dioxus::prelude::*;
-use domain::{Score, Settings, Winner};
+use domain::{Mode, Score, Settings, Winner};
 
 use crate::{
     i18n::{number, text},
@@ -10,27 +10,56 @@ use crate::{
     wording,
 };
 
-/// Which Total wins, and the Starting score.
+/// The mode, which Total wins, and the Starting score.
 #[component]
-pub fn RulesFields(settings: Settings, on_change: EventHandler<Settings>) -> Element {
-    let choose = |winner| {
-        let changed = Settings {
+pub fn RulesFields(
+    settings: Settings,
+    /// The Match already has scores, so its mode cannot change.
+    #[props(default)]
+    mode_locked: bool,
+    on_change: EventHandler<Settings>,
+) -> Element {
+    let choose = |changed: Settings| move |()| on_change.call(changed.clone());
+    let with_mode = |mode| {
+        choose(Settings {
+            mode,
+            ..settings.clone()
+        })
+    };
+    let with_winner = |winner| {
+        choose(Settings {
             winner,
             ..settings.clone()
-        };
-        move |()| on_change.call(changed.clone())
+        })
     };
     rsx! {
+        Choices { label: text!("mode"),
+            Choice {
+                text: text!("mode-free"),
+                chosen: settings.mode == Mode::Free,
+                disabled: mode_locked,
+                on_choose: with_mode(Mode::Free),
+            }
+            Choice {
+                text: text!("mode-rounds"),
+                chosen: settings.mode == Mode::Rounds,
+                disabled: mode_locked,
+                on_choose: with_mode(Mode::Rounds),
+            }
+        }
+        if mode_locked {
+            p { class: "note", {text!("refused-mode")} }
+        }
         Choices { label: text!("winner"),
             Choice {
                 text: text!("winner-highest"),
                 chosen: settings.winner == Winner::Highest,
-                on_choose: choose(Winner::Highest),
+                on_choose: with_winner(Winner::Highest),
             }
             Choice {
                 text: text!("winner-lowest"),
                 chosen: settings.winner == Winner::Lowest,
-                on_choose: choose(Winner::Lowest),
+                on_choose: with_winner(Winner::Lowest),
             }
         }
         ScoreField {
@@ -55,10 +84,16 @@ pub fn Choices(label: String, children: Element) -> Element {
 }
 
 #[component]
-pub fn Choice(text: String, chosen: bool, on_choose: EventHandler) -> Element {
+pub fn Choice(
+    text: String,
+    chosen: bool,
+    #[props(default)] disabled: bool,
+    on_choose: EventHandler,
+) -> Element {
     rsx! {
         button {
             role: "radio",
+            disabled,
             aria_checked: if chosen { "true" } else { "false" },
             onclick: move |_| on_choose.call(()),
             {text}

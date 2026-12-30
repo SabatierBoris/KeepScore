@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use dioxus::prelude::*;
-use domain::{Entry, MERGE_TIME, OpenMatch, Player, Refusal, Score};
+use domain::{Entry, MERGE_TIME, Mode, OpenMatch, Player, PlayerNumber, Refusal, Score};
 
 use crate::{
     announcer::Announcer,
@@ -42,7 +42,9 @@ fn Scoring(open: OpenMatch) -> Element {
     let mut menu = use_signal(|| false);
     let mut popup = use_signal(|| None::<Popup>);
     let refusal = use_signal(|| None);
+    let mut in_round = use_signal(|| None::<Player>);
     let current = open.current();
+    let mode = current.settings().mode;
     let merging = open.merging(state::now()).cloned();
     let title = match current.game() {
         Some(game) => game.as_str().to_string(),
@@ -52,11 +54,16 @@ fn Scoring(open: OpenMatch) -> Element {
     rsx! {
         Header { title,
             UndoButton {}
-            Link { to: Route::History {}, {text!("history")} }
+            if mode == Mode::Free {
+                Link { to: Route::History {}, {text!("history")} }
+            }
             MenuButton { name: text!("menu"), onclick: move |()| menu.set(true) }
         }
         if let Some(reason) = refusal() {
             p { role: "alert", {wording::refusal(reason)} }
+        }
+        if mode == Mode::Rounds {
+            h2 { class: "section", {text!("round", number = current.round_number())} }
         }
         div { class: "cards",
             for player in current.players() {
@@ -67,7 +74,18 @@ fn Scoring(open: OpenMatch) -> Element {
                     merging: merging.clone(),
                     refusal,
                     popup,
+                    in_round,
                 }
+            }
+        }
+        if mode == Mode::Rounds {
+            NextRound { open: open.clone() }
+        }
+        if let Some(player) = in_round() {
+            RoundScore {
+                score: current.open_round().score(player.number()),
+                player,
+                on_close: move |()| in_round.set(None),
             }
         }
         if let Some(Popup { player, subtract, opener }) = popup() {
@@ -75,6 +93,7 @@ fn Scoring(open: OpenMatch) -> Element {
                 player,
                 subtract,
                 opener,
+                zero_counts: mode == Mode::Rounds,
                 on_close: move |()| popup.set(None),
             }
         }
@@ -84,6 +103,75 @@ fn Scoring(open: OpenMatch) -> Element {
                 title: match_title(current),
                 on_close: move |()| menu.set(false),
                 Link { class: "item", to: Route::MatchSettings {}, {text!("match-settings")} }
+            }
+        }
+    }
+}
+
+/// Closes the open Round.
+#[component]
+fn NextRound(open: OpenMatch) -> Element {
+    let mut state = State::get();
+    let mut announcer = Announcer::get();
+    let current = open.current();
+    let number = current.round_number();
+    let count = current.open_round().count();
+    let players = current.players().len();
+    rsx! {
+        div { class: "actions bottom",
+            button {
+                class: "primary next-round",
+                disabled: count == 0,
+                aria_label: text!("next-round-spoken", count = count, players = players),
+                onclick: move |_| {
+                    if state.close_round().is_ok() {
+                        announcer.say(text!("round-closed", number = number));
+                    }
+                },
+                span { {text!("next-round")} }
+                span { "{count}/{players}" }
+            }
+        }
+    }
+}
+
+/// The sheet that sets a Player's score in the open Round, or clears it.
+#[component]
+fn RoundScore(player: Player, score: Option<Score>, on_close: EventHandler) -> Element {
+    let mut state = State::get();
+    let mut announcer = Announcer::get();
+    let amount = use_signal(|| Amount::starting_at(score.unwrap_or(Score::ZERO)));
+    let mut refusal = use_signal(|| None);
+    let number = player.number();
+    let name = player_name(&player);
+    let opener = format!("bubble-{}", number.get());
+
+    let mut set = move |score| {
+        state.set_in_round(number, score);
+        announcer.say(spoken_change(state, &player));
+        on_close.call(());
+    };
+    let mut clear = set.clone();
+
+    rsx! {
+        Sheet { title: text!("round-score-title", player = name), opener, on_close,
+            div { class: "popup",
+                div {
+                    output { aria_live: "polite", {amount.read().text()} }
+                    if let Some(reason) = refusal() {
+                        p { role: "alert", {wording::refusal(reason)} }
+                    }
+                    button { class: "outlined", onclick: move |_| clear(None), {text!("no-score")} }
+                }
+                Keypad {
+                    amount,
+                    action: text!("ok"),
+                    disabled: false,
+                    on_done: move |()| match Score::from_hundredths(amount.read().hundredths()) {
+                        Ok(score) => set(Some(score)),
+                        Err(reason) => refusal.set(Some(reason)),
+                    },
+                }
             }
         }
     }
@@ -116,7 +204,14 @@ struct Popup {
 }
 
 #[component]
-fn AmountPopup(player: Player, subtract: bool, opener: String, on_close: EventHandler) -> Element {
+fn AmountPopup(
+    player: Player,
+    subtract: bool,
+    opener: String,
+    /// In a Round, 0 is a score.
+    zero_counts: bool,
+    on_close: EventHandler,
+) -> Element {
     let mut state = State::get();
     let mut announcer = Announcer::get();
     let mut amount = use_signal(|| Amount::empty(subtract));
@@ -132,7 +227,7 @@ fn AmountPopup(player: Player, subtract: bool, opener: String, on_close: EventHa
         let score = Score::from_hundredths(amount.read().hundredths());
         match score.and_then(|score| state.add(player.number(), score)) {
             Ok(()) => {
-                announcer.say(spoken_total(state, &player));
+                announcer.say(spoken_change(state, &player));
                 on_close.call(());
             }
             Err(reason) => refusal.set(Some(reason)),
@@ -156,7 +251,7 @@ fn AmountPopup(player: Player, subtract: bool, opener: String, on_close: EventHa
                 Keypad {
                     amount,
                     action: text!("ok"),
-                    disabled: amount.read().hundredths() == 0,
+                    disabled: !zero_counts && amount.read().hundredths() == 0,
                     on_done: done,
                 }
             }
@@ -164,18 +259,35 @@ fn AmountPopup(player: Player, subtract: bool, opener: String, on_close: EventHa
     }
 }
 
-/// What a screen reader says after a change, such as "Alice, 15".
-fn spoken_total(state: State, player: &Player) -> String {
+/// What a screen reader says after a change, such as "Alice, 15" or "Alice, 3 this Round".
+fn spoken_change(state: State, player: &Player) -> String {
     let open_match = state.open_match();
     let open_match = open_match.peek();
-    let total = open_match
-        .as_ref()
-        .map_or(0, |open| open.current().total(player).hundredths());
+    let Some(open) = open_match.as_ref() else {
+        return String::new();
+    };
+    let current = open.current();
+    if current.settings().mode == Mode::Rounds {
+        return spoken_round_score(player, current.open_round().score(player.number()));
+    }
+    let total = current.total(player).hundredths();
     text!(
         "total-spoken",
         player = player_name(player),
         total = number(total)
     )
+}
+
+fn spoken_round_score(player: &Player, score: Option<Score>) -> String {
+    let player = player_name(player);
+    match score {
+        Some(score) => text!(
+            "round-score-spoken",
+            player = player,
+            score = number(score.hundredths())
+        ),
+        None => text!("round-no-score-spoken", player = player),
+    }
 }
 
 #[component]
@@ -185,27 +297,24 @@ fn Card(
     merging: Option<Entry>,
     refusal: Signal<Option<Refusal>>,
     popup: Signal<Option<Popup>>,
+    /// The Player whose score in the open Round is being set.
+    in_round: Signal<Option<Player>>,
 ) -> Element {
     let mut state = State::get();
     let mut announcer = Announcer::get();
     let current = open.current();
     let number_in_match = player.number();
+    let mode = current.settings().mode;
+    let round_score = current.open_round().score(number_in_match);
     let name = player_name(&player);
     let total = number(current.total(&player).hundredths());
     let total_width = width(&total);
     let rank = current.rank(&player);
-    let entries = current.entries().iter().rev();
-    let entries = entries.skip(merging.is_some() as usize);
-    let latest: Vec<_> = entries
-        .filter(|entry| entry.player() == number_in_match)
-        .map(|entry| entry.score())
-        .take(LATEST_SCORES)
-        .collect();
-
+    let latest = latest_scores(current, number_in_match, merging.is_some());
     let latest_label = if latest.is_empty() {
         text!("latest-scores-none", player = name)
     } else {
-        let scores: Vec<_> = latest.iter().map(|score| signed(*score)).collect();
+        let scores: Vec<_> = latest.iter().map(|score| or_dash(*score)).collect();
         text!("latest-scores", player = name, scores = scores.join(", "))
     };
 
@@ -216,7 +325,7 @@ fn Card(
             match score.and_then(|score| state.tap(number_in_match, score)) {
                 Ok(()) => {
                     refusal.set(None);
-                    announcer.say(spoken_total(state, &player));
+                    announcer.say(spoken_change(state, &player));
                 }
                 Err(reason) => refusal.set(Some(reason)),
             }
@@ -245,8 +354,20 @@ fn Card(
                     span { class: "last-changed", role: "img", aria_label: text!("last-changed") }
                 }
                 span { class: "bubble-place",
+                    if mode == Mode::Rounds {
+                        button {
+                            class: "round-score",
+                            id: id("bubble"),
+                            aria_label: text!("round-score-button", spoken = spoken_round_score(&player, round_score)),
+                            onclick: {
+                                let player = player.clone();
+                                move |_| in_round.set(Some(player.clone()))
+                            },
+                            ScoreText { class: "bubble", score: round_score }
+                        }
+                    }
                     if let Some(entry) = merging && entry.player() == number_in_match {
-                        ScoreText { class: "bubble", score: entry.score() }
+                        ScoreText { class: "bubble", score: Some(entry.score()) }
                     }
                 }
             }
@@ -273,11 +394,43 @@ fn Card(
                     on_hold: opens("plus", false),
                 }
             }
-            Link { class: "latest", to: Route::History {}, aria_label: latest_label,
-                for score in latest {
-                    ScoreText { class: "", score }
+            if mode == Mode::Free {
+                Link { class: "latest", to: Route::History {}, aria_label: latest_label,
+                    LatestScores { latest }
+                }
+            } else {
+                div { class: "latest",
+                    LatestScores { latest }
                 }
             }
+        }
+    }
+}
+
+/// A Player's counted scores, newest first. In Round scoring, `None` for a Round without one.
+fn latest_scores(
+    current: &domain::Match,
+    player: PlayerNumber,
+    merging: bool,
+) -> Vec<Option<Score>> {
+    let entries = current.entries().iter().rev().skip(merging as usize);
+    let entries = entries
+        .filter(|entry| entry.player() == player)
+        .map(|entry| Some(entry.score()));
+    let rounds = current.rounds().iter().rev();
+    let rounds = rounds.map(|round| round.score(player));
+    entries.chain(rounds).take(LATEST_SCORES).collect()
+}
+
+fn or_dash(score: Option<Score>) -> String {
+    score.map_or("–".to_string(), signed)
+}
+
+#[component]
+fn LatestScores(latest: Vec<Option<Score>>) -> Element {
+    rsx! {
+        for score in latest {
+            ScoreText { class: "", score }
         }
     }
 }
@@ -332,14 +485,14 @@ fn StepButton(
 }
 
 #[component]
-fn ScoreText(class: &'static str, score: Score) -> Element {
-    let sign = if score < Score::ZERO {
-        "negative"
-    } else {
-        "positive"
+fn ScoreText(class: &'static str, score: Option<Score>) -> Element {
+    let sign = match score {
+        None => "none",
+        Some(score) if score < Score::ZERO => "negative",
+        Some(_) => "positive",
     };
     rsx! {
-        span { class: "{class} {sign}", {signed(score)} }
+        span { class: "{class} {sign}", {or_dash(score)} }
     }
 }
 
@@ -489,6 +642,81 @@ mod tests {
             app.html()
                 .contains("<output aria-live=\"polite\">+0,5</output>")
         );
+    }
+
+    /// Alice has 5 in a closed Round, then 3 in the open one.
+    fn round_scoring() -> TestApp {
+        let mut app = TestApp::at("/new");
+        app.type_into("Player 1", "Alice");
+        app.tap("Free scoring, highest Total wins, starts at 0 Change");
+        app.tap("Round scoring");
+        app.tap("OK");
+        app.tap("Start");
+        app.tap("Alice: 0, type an amount");
+        app.tap("+5");
+        app.tap("OK");
+        assert!(
+            app.html().contains("<strong>0</strong>"),
+            "it does not count yet"
+        );
+        app.tap(NEXT_ROUND);
+        assert!(app.html().contains("<strong>5</strong>"));
+        app.tap("Alice: plus 1");
+        app.hold("Alice: plus 1");
+        app.tap("2");
+        app.tap("OK");
+        app
+    }
+
+    #[test]
+    fn a_round_counts_once_closed() {
+        let app = round_scoring();
+        assert!(announced(&app, "Alice, 3 this Round"));
+        insta::assert_snapshot!(app.html());
+        insta::assert_snapshot!(app.html_in_french());
+    }
+
+    const NEXT_ROUND: &str = "Next round, 1 of 2 Players have a score";
+
+    #[test]
+    fn closing_a_round_is_announced_and_can_be_undone() {
+        let mut app = round_scoring();
+        app.tap(NEXT_ROUND);
+        assert!(announced(&app, "Round 2 closed"));
+        assert!(app.html().contains("Round 3"));
+        app.tap("Undo");
+        assert!(app.html().contains("Alice, 3 this Round. Change it"));
+    }
+
+    #[test]
+    fn a_score_in_the_open_round_is_set_to_0_then_cleared() {
+        let mut app = round_scoring();
+        app.tap("Alice, 3 this Round. Change it");
+        insta::assert_snapshot!(app.html());
+        app.tap("0");
+        app.tap("OK");
+        assert!(announced(&app, "Alice, 0 this Round"));
+
+        app.tap("Alice, 0 this Round. Change it");
+        app.tap("No score");
+        assert!(announced(&app, "Alice, no score this Round"));
+        assert!(app.html().contains("0/2"));
+    }
+
+    #[test]
+    #[should_panic = "is disabled"]
+    fn a_round_without_a_score_cannot_be_closed() {
+        let mut app = round_scoring();
+        app.tap(NEXT_ROUND);
+        app.tap("Next round, 0 of 2 Players have a score");
+    }
+
+    #[test]
+    fn the_open_round_is_saved_and_the_list_shows_its_number() {
+        let mut app = round_scoring().restart();
+        assert!(app.html().contains("Alice, 3 this Round. Change it"));
+        app.press_back();
+        app.tap("Alice, Player 2 Round 2 30 Dec 2026");
     }
 
     /// With a merging Entry, earlier scores, a shared rank and an unnamed Player.

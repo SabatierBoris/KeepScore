@@ -11,6 +11,7 @@ mod open_match;
 mod player;
 mod refusal;
 mod restore;
+mod round;
 mod saver;
 mod settings;
 
@@ -23,5 +24,6 @@ pub use open_match::{MERGE_TIME, OpenMatch};
 pub use player::{Name, Player, PlayerNumber};
 pub use refusal::Refusal;
 pub use restore::{BrokenRule, SavedEntry, SavedMatch, SavedPlayer};
+pub use round::Round;
 pub use saver::Saver;
-pub use settings::{Settings, Winner};
+pub use settings::{Mode, Settings, Winner};

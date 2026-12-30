@@ -375,6 +375,24 @@ def plays_free_scoring():
     see("Player 1: 2, type an amount")
 
 
+@check(short=True)
+def plays_round_scoring():
+    open_match()
+    tap("Menu")
+    tap("Match settings")
+    tap("Round scoring")
+    back()
+    see("Round 1")
+    tap("Player 1: plus 1")
+    see("Player 1, 1 this Round. Change it")
+    see("Player 1: 0, type an amount")
+    tap("Next round, 1 of 2 Players have a score")
+    see("Round 2")
+    see("Player 1: 1, type an amount")
+    tap("Undo")
+    see("Player 1, 1 this Round. Change it")
+
+
 @check()
 def corrects_an_entry():
     open_match()

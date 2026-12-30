@@ -1,6 +1,6 @@
 use std::{cmp::Reverse, collections::BTreeMap};
 
-use crate::{MatchId, Name, Player, PlayerNumber, Refusal, Score, Settings, Total, Winner};
+use crate::{MatchId, Name, Player, PlayerNumber, Refusal, Round, Score, Settings, Total, Winner};
 
 /// A time in milliseconds since 1970. The caller passes it in, so that tests need not wait.
 pub type Time = i64;
@@ -48,7 +48,12 @@ pub struct Match {
     pub(crate) players: Vec<Player>,
     /// The number of the next Player to join: one more than the highest ever given.
     pub(crate) next_number: u32,
+    /// Empty in Round scoring.
     pub(crate) entries: Vec<Entry>,
+    /// The closed Rounds, each with a score. Empty in Free scoring.
+    pub(crate) rounds: Vec<Round>,
+    /// The Round being played. Empty in Free scoring.
+    pub(crate) open_round: Round,
     pub(crate) created_at: Time,
     pub(crate) changed_at: Time,
 }
@@ -79,6 +84,8 @@ impl Match {
             players,
             next_number,
             entries: vec![],
+            rounds: vec![],
+            open_round: Round::default(),
             created_at: now,
             changed_at: now,
         })
@@ -115,6 +122,25 @@ impl Match {
         &self.entries
     }
 
+    /// The closed Rounds, oldest first. Only they count.
+    pub fn rounds(&self) -> &[Round] {
+        &self.rounds
+    }
+
+    pub fn open_round(&self) -> &Round {
+        &self.open_round
+    }
+
+    /// The number of the open Round, from 1.
+    pub fn round_number(&self) -> usize {
+        self.rounds.len() + 1
+    }
+
+    /// Whether any score was entered, counting those in the open Round.
+    pub fn has_scores(&self) -> bool {
+        !self.entries.is_empty() || !self.rounds.is_empty() || self.open_round.count() > 0
+    }
+
     /// Every Entry, newest first.
     pub fn history(&self) -> Vec<HistoryLine> {
         let mut totals: BTreeMap<_, _> = self
@@ -142,14 +168,14 @@ impl Match {
 
     /// The Starting score plus every counted score.
     pub fn total(&self, player: &Player) -> Total {
-        let scores = self
-            .entries
-            .iter()
-            .filter(|entry| entry.player == player.number);
-        Total(
-            player.starting_score.hundredths()
-                + scores.map(|entry| entry.score.hundredths()).sum::<i64>(),
-        )
+        let entries = self.entries.iter();
+        let entries = entries
+            .filter(|entry| entry.player == player.number)
+            .map(|entry| entry.score);
+        let rounds = self.rounds.iter();
+        let rounds = rounds.filter_map(|round| round.score(player.number));
+        let counted = entries.chain(rounds).map(Score::hundredths).sum::<i64>();
+        Total(player.starting_score.hundredths() + counted)
     }
 
     /// 1 for the best Total. Equal Totals share a rank, as in 1, 1, 3.

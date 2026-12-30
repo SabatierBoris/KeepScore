@@ -131,6 +131,17 @@ impl State {
         self.change(|open| open.add(player, score, now()))
     }
 
+    pub fn set_in_round(&mut self, player: PlayerNumber, score: Option<Score>) {
+        let _ = self.change(|open| {
+            open.set_in_round(player, score, now());
+            Ok(())
+        });
+    }
+
+    pub fn close_round(&mut self) -> Result<(), Refusal> {
+        self.change(|open| open.close_round(now()))
+    }
+
     /// Corrects an Entry, given its place in the Match.
     pub fn correct(&mut self, place: usize, score: Score) -> Result<(), Refusal> {
         self.change(|open| open.correct(place, score, now()))
@@ -143,11 +154,8 @@ impl State {
         });
     }
 
-    pub fn change_settings(&mut self, settings: Settings) {
-        let _ = self.change(|open| {
-            open.change_settings(settings, now());
-            Ok(())
-        });
+    pub fn change_settings(&mut self, settings: Settings) -> Result<(), Refusal> {
+        self.change(|open| open.change_settings(settings, now()))
     }
 
     pub fn undo(&mut self) {

@@ -1,6 +1,6 @@
 //! Texts about a Match that several pages show.
 
-use domain::{Match, Player, Refusal, Score, Settings, Winner};
+use domain::{Match, Mode, Player, Refusal, Score, Settings, Winner};
 
 use crate::i18n::{number, text};
 
@@ -38,9 +38,13 @@ pub fn signed(score: Score) -> String {
 /// The rules in one line.
 pub fn rules(settings: &Settings) -> String {
     let start = number(settings.starting_score.hundredths());
+    let mode = match settings.mode {
+        Mode::Free => text!("mode-free"),
+        Mode::Rounds => text!("mode-rounds"),
+    };
     match settings.winner {
-        Winner::Highest => text!("rules-highest", start = start),
-        Winner::Lowest => text!("rules-lowest", start = start),
+        Winner::Highest => text!("rules-highest", mode = mode, start = start),
+        Winner::Lowest => text!("rules-lowest", mode = mode, start = start),
     }
 }
 
@@ -54,6 +58,8 @@ pub fn refusal(refusal: Refusal) -> String {
         Refusal::NameTooLong => {
             text!("refused-name-length", most = domain::Name::MAX_CHARACTERS)
         }
+        Refusal::EmptyRound => text!("refused-empty-round"),
+        Refusal::ModeLocked => text!("refused-mode"),
         Refusal::NothingToAdd => text!("refused-zero"),
         Refusal::ScoreBeyondLimit => text!(
             "refused-score",

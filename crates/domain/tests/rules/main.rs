@@ -7,10 +7,11 @@ mod match_list;
 mod new_match;
 mod ranking;
 mod restore;
+mod round_scoring;
 mod saver;
 mod settings;
 
-use domain::{Match, Name, NewMatch, OpenMatch, PlayerNumber, Score};
+use domain::{Match, Mode, Name, NewMatch, OpenMatch, PlayerNumber, Score, Settings};
 
 pub const NOW: i64 = 1_798_632_000_000;
 
@@ -32,6 +33,17 @@ pub fn match_of(players: usize) -> OpenMatch {
         players: vec![None; players],
     };
     OpenMatch::new(Match::new(ID.into(), new, NOW).unwrap())
+}
+
+/// The same in Round scoring.
+pub fn match_in_rounds(players: usize) -> OpenMatch {
+    let mut open = match_of(players);
+    let settings = Settings {
+        mode: Mode::Rounds,
+        ..Settings::default()
+    };
+    open.change_settings(settings, NOW).unwrap();
+    open
 }
 
 /// The number of a Player, counting from 0 in table order.

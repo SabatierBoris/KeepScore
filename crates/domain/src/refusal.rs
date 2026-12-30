@@ -7,4 +7,8 @@ pub enum Refusal {
     ScoreBeyondLimit,
     /// A typed 0 would leave an Entry that changes nothing.
     NothingToAdd,
+    /// A Round without a score cannot be closed.
+    EmptyRound,
+    /// The Match already has scores, so its mode cannot change.
+    ModeLocked,
 }

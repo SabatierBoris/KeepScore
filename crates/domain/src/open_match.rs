@@ -1,4 +1,4 @@
-use crate::{Entry, Match, PlayerNumber, Refusal, Score, Settings, Time};
+use crate::{Entry, Match, Mode, PlayerNumber, Refusal, Score, Settings, Time};
 
 /// How long after a tap the next one still changes the same Entry.
 pub const MERGE_TIME: Time = 10_000;
@@ -49,10 +49,14 @@ impl OpenMatch {
         }
     }
 
-    /// Adds `by` to a Player's Total. Taps in quick succession merge into one Entry.
+    /// Adds `by` to a Player's Total, or to their score in the open Round. In Free scoring, taps
+    /// in quick succession merge into one Entry.
     pub fn tap(&mut self, player: PlayerNumber, by: Score, now: Time) -> Result<(), Refusal> {
         if by == Score::ZERO {
             return Ok(());
+        }
+        if self.current.settings.mode == Mode::Rounds {
+            return self.add_to_round(player, by, now);
         }
         let merging = self
             .merging(now)
@@ -81,14 +85,49 @@ impl OpenMatch {
         Ok(())
     }
 
-    /// Adds a typed amount to a Player's Total. It is always an Entry of its own.
+    /// Adds a typed amount to a Player's Total, always as an Entry of its own, or to their score
+    /// in the open Round.
     pub fn add(&mut self, player: PlayerNumber, score: Score, now: Time) -> Result<(), Refusal> {
+        if self.current.settings.mode == Mode::Rounds {
+            return self.add_to_round(player, score, now);
+        }
         if score == Score::ZERO {
             return Err(Refusal::NothingToAdd);
         }
         self.remember(now);
         self.current.entries.push(Entry { player, score });
         self.last_changed = Some(player);
+        Ok(())
+    }
+
+    fn add_to_round(&mut self, player: PlayerNumber, by: Score, now: Time) -> Result<(), Refusal> {
+        let before = self.current.open_round.score(player);
+        let score = before.unwrap_or(Score::ZERO).plus(by)?;
+        self.set_in_round(player, Some(score), now);
+        Ok(())
+    }
+
+    /// Sets a Player's score in the open Round of a Match in Round scoring, or clears it.
+    pub fn set_in_round(&mut self, player: PlayerNumber, score: Option<Score>, now: Time) {
+        let scores = &mut self.current.open_round.scores;
+        match score {
+            Some(score) => scores.insert(player, score),
+            None => scores.remove(&player),
+        };
+        // Like taps, fixed by setting it again
+        self.before_last = None;
+        self.last_changed = Some(player);
+        self.current.changed_at = now;
+    }
+
+    /// Makes the scores of the open Round count, and opens the next one.
+    pub fn close_round(&mut self, now: Time) -> Result<(), Refusal> {
+        if self.current.open_round.count() == 0 {
+            return Err(Refusal::EmptyRound);
+        }
+        self.remember(now);
+        let closed = std::mem::take(&mut self.current.open_round);
+        self.current.rounds.push(closed);
         Ok(())
     }
 
@@ -114,12 +153,16 @@ impl OpenMatch {
     }
 
     /// Changes what was chosen about the Match. The Starting score of its Players stays.
-    pub fn change_settings(&mut self, settings: Settings, now: Time) {
+    pub fn change_settings(&mut self, settings: Settings, now: Time) -> Result<(), Refusal> {
+        if self.current.settings.mode != settings.mode && self.current.has_scores() {
+            return Err(Refusal::ModeLocked);
+        }
         if self.current.settings != settings {
             self.current.settings = settings;
             self.current.changed_at = now;
             self.before_last = None;
         }
+        Ok(())
     }
 
     pub fn can_undo(&self) -> bool {
