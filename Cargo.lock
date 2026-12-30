@@ -75,6 +75,7 @@ dependencies = [
  "serde_json",
  "storage",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
@@ -1359,7 +1360,9 @@ dependencies = [
 name = "domain"
 version = "0.0.0"
 dependencies = [
+ "domain",
  "proptest",
+ "tokio",
 ]
 
 [[package]]
@@ -4653,6 +4656,11 @@ name = "storage"
 version = "0.0.0"
 dependencies = [
  "domain",
+ "insta",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
 ]
 
 [[package]]
@@ -5280,6 +5288,7 @@ version = "1.30.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b"
 dependencies = [
+ "getrandom 0.4.4",
  "js-sys",
  "wasm-bindgen",
 ]
