@@ -8,3 +8,6 @@
 # Emulator checks
 /results/
 __pycache__/
+
+# Release builds
+/build/

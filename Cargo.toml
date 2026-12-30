@@ -7,6 +7,10 @@ version = "0.0.0"
 edition = "2024"
 publish = false
 
+[profile.release]
+# One unit, so that the result does not depend on how the work was split
+codegen-units = 1
+
 [workspace.dependencies]
 domain = { path = "crates/domain" }
 storage = { path = "crates/storage" }

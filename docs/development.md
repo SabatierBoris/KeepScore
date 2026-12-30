@@ -34,6 +34,16 @@ crates/app/android/build.sh aarch64
 
 `crates/app/android/` holds what replaces the defaults of `dx`: the manifest, the activity, extra resources and the version code. The version code is the release count times 10, plus 2: raise it by 10 in the pull request that changes the version for a release.
 
+## Release builds
+
+`release/Containerfile` builds the unsigned APK of a release with fixed tool versions. Two builds of the same commit must be identical, which the "Reproducible build" workflow checks on two machines when started from the Actions tab.
+
+```sh
+podman build --file release/Containerfile --output build .
+```
+
+When `.dx-version` changes, change that file too: the build stops if they differ.
+
 ## Checks
 
 A pull request must pass these. Without the libraries above, drop `--all-features`: the tests are the same, but the desktop version is not checked.

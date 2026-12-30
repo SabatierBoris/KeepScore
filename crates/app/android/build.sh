@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Builds a development APK and prints its path.
-# Usage: build.sh aarch64|x86_64 [more arguments for dx]
+# Builds an APK and prints its path.
+# Usage: build.sh aarch64|x86_64 [--release]
+#
+# By default, a development build, signed with a throwaway key. With --release, the unsigned APK
+# of a release: release/Containerfile runs this with fixed tool versions.
 set -euo pipefail
 
 arch=$1
-shift
+kind=${2:-}
 cd "$(dirname "$0")/../../.."
 android=crates/app/android
 
@@ -24,10 +27,41 @@ project=target/dx/app/release/android/app
 mkdir -p $project/app/src/main/res
 cp -r $android/res/. $project/app/src/main/res/
 
-dx build --android --release --package app --target "$arch-linux-android" --locked "$@" >&2
+if [ "$kind" = --release ]; then
+    # Panic messages contain paths, which must not depend on the computer
+    export RUSTFLAGS="--remap-path-prefix=$PWD=/build --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+fi
+dx build --android --release --package app --target "$arch-linux-android" --locked >&2
 
 # dx always writes version code 1
 sed -i "s/versionCode = 1$/versionCode = $version_code/" $project/app/build.gradle.kts
-(cd $project && ./gradlew --quiet assembleDebug >&2)
 
-echo $project/app/build/outputs/apk/debug/app-debug.apk
+if [ "$kind" != --release ]; then
+    (cd $project && ./gradlew --quiet assembleDebug >&2)
+    echo $project/app/build/outputs/apk/debug/app-debug.apk
+    exit
+fi
+
+# From the development app to the released one
+main=$project/app/src/main
+sed -i "s/info\.sabatier\.keepscore\.dev/info.sabatier.keepscore/" \
+    $project/app/build.gradle.kts $main/kotlin/dev/dioxus/main/MainActivity.kt
+sed -i 's/android:label="KeepScore dev"/android:label="KeepScore"/' $main/AndroidManifest.xml
+# The Android plugin adds an encrypted list of dependencies and the state of Git, which F-Droid
+# refuses and which differ between builds
+cat >> $project/app/build.gradle.kts <<'KTS'
+
+android {
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    buildTypes {
+        getByName("release") {
+            vcsInfo.include = false
+        }
+    }
+}
+KTS
+(cd $project && ./gradlew --quiet assembleRelease >&2)
+echo $project/app/build/outputs/apk/release/app-release-unsigned.apk
