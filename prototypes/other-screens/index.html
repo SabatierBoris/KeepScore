@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- PROTOTYPE, throwaway. Three ways to arrange every screen but scoring: #a, #b, #c. See README.md. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match screens prototype</title>
+<meta name="claude:search" content="Interactive prototype of a score keeping app for board and card games. Compare three phone layouts (pages, tabs, table first) for the match list, new match form, history with corrections, players, finishing a match and backup. A clickable mock-up with sample players.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#16181a,#f1f2f3);--dim:light-dark(#5c6268,#a3a9af);
+--line:light-dark(#dcdfe2,#33373b);--soft:light-dark(#f0f1f3,#212427);--acc:light-dark(#1d4ed8,#8fb0ff);--on:light-dark(#fff,#0b1530);--sel:light-dark(#dfe8ff,#22335f);--bad:light-dark(#b3261e,#ff9a94);--badbg:light-dark(#fde7e5,#4a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--soft);color:var(--ink);font:16px/1.35 Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;touch-action:manipulation;cursor:pointer;text-align:inherit}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:-2px}
+#app{flex:1;min-height:0;width:100%;max-width:430px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{display:flex;align-items:center;min-height:56px;padding:0 4px 0 16px;flex:none}
+header h1{font-size:20px;font-weight:600;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-size:14px;font-weight:400;color:var(--dim);margin-left:8px}
+header>button{height:48px;min-width:48px;padding:0 12px;color:var(--acc);font-weight:500;text-align:center;flex:none}
+header>.ic{font-size:24px;color:var(--ink);margin-left:-12px}header>.ic.r{margin-left:0}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.p{padding:0 16px 16px}
+.warn{background:var(--badbg);color:var(--ink);padding:10px 16px;flex:none;font-size:15px}.warn b{color:var(--bad)}
+.acts{padding:8px 12px 12px;display:flex;gap:8px;flex:none}.acts.col{flex-direction:column}
+.big{flex:1;min-height:52px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:600;text-align:center;padding:4px 12px;width:100%}
+.acts.col .big{flex:none}.big.alt{background:var(--soft);color:var(--ink)}.big.del,.del{color:var(--bad)!important}.big.del{background:var(--badbg)}
+h2{font-size:15px;font-weight:600;color:var(--dim);margin:0;padding:16px 16px 6px}.p h2,.sheet .p h2{padding-inline:0}
+.it{display:flex;align-items:center;border-bottom:1px solid var(--line);width:100%}
+.it>.go{flex:1;padding:12px 16px;min-height:68px;display:flex;flex-direction:column;justify-content:center}.it b{font-size:18px;font-weight:600}
+.it span,.it b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it span{color:var(--dim);font-size:15px}.it>.x{width:52px;height:60px;text-align:center;font-size:22px;flex:none;color:var(--dim)}
+.it .won{color:var(--ink)}
+.li{display:flex;width:100%;align-items:center;min-height:56px;padding:6px 16px;gap:12px;border-bottom:1px solid var(--line)}.li>span:first-of-type{flex:1}.li>button{flex:none}.li small{display:block;color:var(--dim);font-size:14px}.li i{font-style:normal;color:var(--dim)}.li b{font-size:18px}
+.li .bt{color:var(--acc);font-weight:500;height:44px;padding:0 8px}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;border:1px solid light-dark(#0004,#fff6)}.dot.no{border-style:dashed}
+.empty{padding:48px 24px;text-align:center;color:var(--dim)}.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+label,.lb{display:block;color:var(--dim);font-size:15px;margin:14px 0 4px}
+input{font:inherit;font-size:18px;height:48px;width:100%;padding:0 12px;border:1px solid var(--dim);border-radius:10px;background:var(--bg);color:var(--ink);user-select:text;-webkit-user-select:text}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px}.seg button{flex:1;min-height:44px;border-radius:9px;text-align:center}.seg .on{background:var(--acc);color:var(--on);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--dim)}.chips .on{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+.pr{display:flex;gap:6px;margin-bottom:8px;align-items:center}.pr>button{width:44px;height:48px;display:grid;place-items:center;flex:none;font-size:20px;color:var(--dim)}
+.mode{display:block;width:100%;border:1px solid var(--dim);border-radius:12px;padding:12px;margin-bottom:8px}.mode.on{border:3px solid var(--acc);padding:10px;background:var(--sel)}.mode b{display:block;font-size:18px}
+.note{color:var(--dim);font-size:15px;margin:8px 0}.err{color:var(--bad);font-size:15px;margin:6px 0}
+.tabs{display:flex;flex:none;border-top:1px solid var(--line)}.tabs button{flex:1;height:56px;text-align:center;font-size:15px;color:var(--dim)}.tabs .on{color:var(--acc);font-weight:600;box-shadow:inset 0 3px var(--acc)}
+.ban{padding:12px 16px;background:var(--sel);flex:none}.ban b{font-size:20px;display:block}.ban div{display:flex;gap:8px;margin-top:8px}.ban .big{min-height:44px}.ban .big.alt{background:var(--bg)}
+.rk{display:grid;grid-template-columns:36px 1fr auto;align-items:center;min-height:56px;padding:0 16px;border-bottom:1px solid var(--line);font-size:18px}.rk.w{background:var(--sel);font-weight:600;min-height:72px;font-size:22px}.rk i{font-style:normal;color:var(--dim)}.rk.off{color:var(--dim)}
+.scrim{position:absolute;inset:0;background:#0007;display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+.sheet{background:var(--bg);border-radius:18px 18px 0 0;max-height:92%;display:flex;flex-direction:column;overflow:hidden}
+.scrim.side{flex-direction:row;justify-content:flex-start}.side .sheet{width:86%;max-width:360px;max-height:none;border-radius:0 18px 18px 0}
+.sheet main{flex:0 1 auto}.side main{flex:1}
+.fab{position:absolute;right:16px;bottom:16px;height:56px;padding:0 22px;border-radius:18px;background:var(--acc);color:var(--on);font-weight:600;box-shadow:0 3px 10px #0005}
+.keys{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;grid-auto-rows:50px;gap:6px;padding:8px;flex:none}
+.keys button{background:var(--soft);border-radius:10px;font-size:22px;text-align:center}.keys .fn{font-size:16px;font-weight:500}.keys .go{background:var(--acc);color:var(--on);font-weight:600;font-size:17px;grid-row:span 2}.keys .w{grid-column:span 2}
+.kt{display:flex;align-items:center;padding:12px 16px 4px;gap:8px}.kt b{flex:1;font-size:18px}.kt b small{display:block;color:var(--dim);font-weight:400;font-size:14px}.kt output{font-size:34px;font-weight:600}
+.pre{display:flex;gap:6px;padding:8px 8px 0}.pre button{flex:1;height:50px;border-radius:10px;border:2px solid var(--acc);color:var(--acc);font-weight:600;font-size:19px;text-align:center}
+.rr{display:flex;width:100%;align-items:center;padding:4px 16px;min-height:50px}.rr span{flex:1}.rr output{min-width:84px;height:42px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:20px;font-weight:600}.rr.on{background:var(--sel)}.rr.on output{background:var(--bg);outline:2px solid var(--acc)}
+.tw{overflow:auto}.tb{border-collapse:separate;border-spacing:0;min-width:100%}.tb th,.tb td{height:46px;min-width:68px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;font-weight:400}
+.tb td button{width:100%;height:45px;text-align:center;font-size:18px}.tb .k{min-width:52px;position:sticky;left:0;background:var(--bg);z-index:1}.tb .k button{width:100%;height:45px;text-align:center;color:var(--acc);font-weight:500}
+.tb thead th{position:sticky;top:0;background:var(--bg);z-index:2;height:60px;border-bottom:2px solid var(--ink)}.tb thead .k{z-index:3}.tb thead span{display:block;font-size:14px;max-width:84px;margin:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb thead strong{font-size:22px}.tb .open{background:var(--soft)}
+.rc{border:1px solid var(--line);border-radius:12px;margin:8px 12px;display:block;width:calc(100% - 24px);padding:10px 14px}.rc>b{display:block;margin-bottom:4px}.rc>span{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.rc>span>span{display:flex;justify-content:space-between;gap:8px}.rc em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* scoring cards, as already chosen */
+.cards{display:grid;gap:8px;padding:8px;background:light-dark(#e2e4e6,#000);grid-auto-rows:minmax(112px,150px);align-content:start}
+.card{background:var(--bg);border-radius:4px;display:grid;grid-template:32px minmax(0,1fr)/64px minmax(0,1fr) 64px 54px;padding:4px 0 8px 8px;column-gap:4px}
+.card .n{grid-column:1/4;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;padding:0 26px}.card .n button{height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .n small{position:absolute;left:6px;font-size:15px}.card .n.c{border-radius:6px;box-shadow:inset 0 0 0 1px light-dark(#0004,#fff6)}
+.pm{background:var(--soft);border-radius:6px;font-size:28px;font-weight:600;align-self:center;height:100%;max-height:70px;text-align:center}
+.card .s{position:relative;display:grid;place-items:center;grid-column:2}.card strong{font-size:42px;line-height:1}
+.bdg{box-shadow:0 0 0 2px var(--bg);position:absolute;right:0;top:-10px;min-width:44px;height:32px;border-radius:16px;padding:0 9px;background:#1d5fc4;color:#fff;font-weight:600;font-size:17px;text-align:center}.bdg.neg{background:#c22626}
+.hs{grid-column:4;grid-row:1/3;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;text-align:right;padding-right:8px;font-size:15px;line-height:20px;color:light-dark(#1d5fc4,#8fb8ff)}.hs .neg{color:var(--bad)}
+.card.off{opacity:.6}.gone{grid-row:span 1;align-self:start;background:var(--bg);border-radius:4px}.gone .li:last-child{border:0}.cards.g{grid-auto-rows:auto}.cards.g .card{height:132px}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}.sw{height:44px;border-radius:10px;border:1px solid light-dark(#0004,#fff6);font-size:20px;font-weight:700;text-align:center}.sw.none{font-size:15px;font-weight:500;grid-column:span 2}.sw.on{outline:3px solid var(--acc)}
+@media(orientation:landscape) and (max-height:600px){#app{max-width:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}header{min-height:48px}.keys{grid-auto-rows:40px}.tabs button{height:44px}}
+#proto{flex:none;width:100%;background:#ffd400;color:#000;display:flex;justify-content:center;align-items:center;height:52px;font-size:14px;font-weight:600}
+#proto button{height:52px;padding:0 11px}#proto .var{min-width:92px;text-align:center}#proto select{font:inherit;height:40px;background:#fff;color:#000;border:1px solid #0006;border-radius:6px;max-width:118px}#proto button:focus-visible{outline-color:#000}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="proto" aria-label="Prototype controls"><button data-a="var:-1" aria-label="Previous variant">‹</button><span class="var"></span><button data-a="var:1" aria-label="Next variant">›</button><button data-a="back">◁ Back</button><select aria-label="Situation"><option value="normal">Normal use</option><option value="first">First launch</option><option value="fail">Save fails</option><option value="tie">Tie for first</option><option value="full">16 players</option></select></nav>
+<script>
+{
+const VAR={a:'Pages',b:'Tabs',c:'Table first'},MAX=16,MERGE=10000;
+const PAL=[['Red','#c62828','#fff'],['Blue','#1565c0','#fff'],['Green','#2e7d32','#fff'],['Yellow','#f9c80e','#000'],['Black','#1b1b1b','#fff'],['White','#fff','#000'],['Orange','#ef6c00','#000'],['Purple','#6a3fa0','#fff'],['Pink','#f48fb1','#000'],['Brown','#6d4c41','#fff'],['Grey','#9e9e9e','#000'],['Turquoise','#26c6da','#000']];
+const $=s=>document.querySelector(s),app=$('#app'),clone=x=>JSON.parse(JSON.stringify(x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+let U,M,uid=0,holdT,held=false,mergeT;
+
+// ---------- model. Scores are integers in hundredths.
+const P=(num,name,col=null,start=0)=>({num,name,col,start,left:false});
+const mk=(game,mode,ps,x={})=>({id:++uid,game,mode,start:0,high:true,players:ps,entries:[],rounds:[],open:ps.map(()=>null),date:Date.now(),finished:false,winners:null,...x});
+const DAY=864e5;
+function seed(kind){
+  uid=0;if(kind==='first')return[];
+  const now=Date.now(),e=(...a)=>a.map(([p,v])=>({p,v:v*100})),r=(...a)=>a.map(x=>x.map(v=>v==null?null:v*100));
+  const car=mk('Carcassonne','free',[P(1,'Alice',0),P(2,'Bruno',1),P(3,'Chloé',3),P(4,'')],{entries:e([0,4],[1,7],[2,3],[3,9],[0,12],[1,-2],[2,8],[0,6],[3,5],[1,10]),date:now});
+  if(kind==='tie')car.entries.push(...e([1,7],[2,4]));
+  const rum=mk('Rummy','rounds',[P(1,'Grandma'),P(2,'Hugo'),P(3,'Inès'),P(4,'Farid'),P(5,'Léa')],{high:false,rounds:r([12,0,25,8,null],[0,31,7,14,null],[22,5,0,9,11]),date:now-DAY});
+  rum.players[3].left=true;rum.open=[500,null,null,null,1200];
+  const big=mk('Skull King','rounds',Array.from({length:16},(_,i)=>P(i+1,['Alice','Bruno','Chloé','David','','Farid','Grandma','Hugo','Inès','Jo','Karim','Léa','','Nora','Oscar','Paul'][i],i<8?i:null)),{date:now-3*DAY});
+  for(let k=0;k<6;k++)big.rounds.push(big.players.map((_,p)=>((p*13+k*17)%29-6)*100));
+  const fin=mk('Carcassonne','free',[P(1,'Alice',0),P(2,'Bruno',1)],{entries:e([0,62],[1,48],[0,9],[1,30]),finished:true,date:now-6*DAY});
+  const tar=mk('Tarot','rounds',[P(1,'David'),P(2,'Nora'),P(3,'Alice'),P(4,'Jo')],{rounds:r([50,-25,-25,0],[-30,90,-30,-30],[60,15,-50,-25]),finished:true,winners:[0,1],date:now-20*DAY});
+  const non=mk('','free',[P(1,'Karim'),P(2,'Léa')],{entries:e([0,3],[1,5]),finished:true,date:now-41*DAY});
+  const L=[car,rum,big,fin,tar,{id:++uid,bad:'damaged',date:now-30*DAY},non];
+  if(kind==='full')L.unshift(L.splice(2,1)[0]);
+  return L;
+}
+const nm=(m,p)=>{const x=m.players[p];return x.name||'Player '+x.num};
+const total=(m,p)=>m.players[p].start+m.entries.reduce((a,e)=>e.p===p?a+e.v:a,0)+m.rounds.reduce((a,r)=>a+(r[p]||0),0);
+const idx=m=>m.players.map((_,i)=>i),here=m=>idx(m).filter(p=>!m.players[p].left);
+function rank(m,p){
+  if(m.players[p].left)return null;const t=total(m,p),n=1+here(m).filter(q=>m.high?total(m,q)>t:total(m,q)<t).length;
+  return n===1&&m.winners&&!m.winners.includes(p)?1+m.winners.length:n;
+}
+const firsts=m=>here(m).filter(p=>rank(m,p)===1);
+const scored=m=>m.entries.length+m.rounds.length+m.open.filter(v=>v!=null).length;
+const has=(m,p)=>m.entries.some(e=>e.p===p)||[...m.rounds,m.open].some(r=>r[p]!=null);
+const fmt=v=>v==null?'–':(v<0?'−':'')+(Math.abs(v)/100).toLocaleString('en',{maximumFractionDigits:2});
+const sign=v=>(v>0?'+':'')+fmt(v);
+const and=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const plural=(n,w)=>`${n} ${w}${n===1?'':w==='match'?'es':'s'}`;
+const day=d=>{const x=new Date(d);return`${x.getDate()} ${x.toLocaleString('en',{month:'short'})} ${x.getFullYear()}`};
+const title=m=>m.bad?'Unreadable match':m.game||idx(m).map(p=>nm(m,p)).join(', ');
+const wins=m=>{const w=firsts(m);return`${and(w.map(p=>nm(m,p)))} won with ${fmt(total(m,w[0]))}`};
+const norm=s=>s.trim().normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const parse=b=>/\d/.test(b)?Math.round(parseFloat(b)*100):null,raw=v=>v==null?'':String(v/100);
+const cur=()=>M.find(m=>m.id===U.id),live=()=>M.filter(m=>!m.bad&&!m.finished),byDate=a=>[...a].sort((x,y)=>y.date-x.date);
+const names=(key)=>{const out=new Map;for(const m of byDate(M.filter(m=>!m.bad)))for(const n of key==='game'?[m.game]:m.players.map(p=>p.name))if(n&&!out.has(n.toLowerCase()))out.set(n.toLowerCase(),n);return[...out.values()]};
+const sugg=(key,q,taken=[])=>names(key).filter(n=>norm(n).includes(norm(q||''))&&norm(n)!==norm(q||'')&&!taken.some(t=>norm(t)===norm(n)));
+const snap=()=>{const m=cur();U.undo={id:m.id,s:JSON.stringify([m.entries,m.rounds,m.open,m.players])};U.merge=0};
+const touch=()=>{cur().date=Date.now()};
+
+// ---------- navigation: a stack of pages, and a stack of sheets on top
+const top=()=>U.st.at(-1),sh=()=>U.sh.at(-1);
+const open=(k,x={})=>U.sh.push({k,...x}),shut=()=>U.sh.pop(),clear=()=>U.sh=[];
+const page=(s,x={})=>{clear();U.st.push({s,...x})};
+const key=b=>({buf:b,fresh:true});
+function home(){U.st=[{s:'list'}];clear()}
+function show(id){U.id=id;U.merge=0;if(U.undo?.id!==id)U.undo=null;clear();U.st=U.v==='c'?[{s:'match'}]:[{s:'list'},{s:'match',tab:'scores'}]}
+function reset(v,kind){
+  M=seed(kind);U={v,kind,st:[{s:'list'}],sh:[],id:null,undo:null,merge:0,f:null,q:'',flt:null,fail:kind==='fail'};
+  const l=byDate(live());
+  if(l[0])U.id=(kind==='full'?M[0]:l[0]).id;
+  if(['tie','full','fail'].includes(kind)||(v==='c'&&U.id))show(U.id);else if(v==='c')U.st=[{s:'match'}];
+}
+const newForm=m=>{
+  const nx=m?Math.max(...m.players.map(p=>p.num))+1:v3()?1:3;
+  U.f={game:m?.game||'',mode:m?.mode||'free',start:raw(m?.start||0),high:m?.high??true,next:nx,again:!!m,step:1,foc:null,players:m?here(m).map(p=>({num:m.players[p].num,name:m.players[p].name,col:m.players[p].col})):v3()?[]:[{num:1,name:'',col:null},{num:2,name:'',col:null}]};U.q='';
+};
+const v3=()=>U.v!=='a';
+const dupes=f=>f.players.some((p,i)=>f.players.some((q,j)=>j!==i&&norm(p.name||'Player '+p.num)===norm(q.name||'Player '+q.num)));
+
+const ACT={
+  back(){
+    if(U.sh.length)return shut();
+    const t=top();
+    if(t.s==='form'&&U.v==='b'&&U.f.step===2)return U.f.step=1;
+    if(t.s==='match'&&t.tab&&t.tab!=='scores')return t.tab='scores';
+    if(U.st.length>1)return U.st.pop();
+    open('info',{t:'Back leaves the app',x:'There is no page behind this one. (Prototype message, not part of the design.)'});
+  },
+  shut,home,
+  sheet:k=>open(k),
+  swap(k){shut();open(k)},
+  page:s=>page(s),
+  tab(t){top().tab=t},
+  open(id){const m=M.find(m=>m.id==id);if(m.bad)return open('bad',{id:m.id});show(m.id)},
+  row(id){open('row',{id:+id})},
+  form(id){newForm(id?M.find(m=>m.id==id):null);page('form')},
+  // creation form
+  set(k,v){U.f[k]=k==='high'?v==='1':v},
+  step(n){U.f.step=+n},
+  fgame(i){U.f.game=sugg('game',U.f.game)[i];U.f.foc=null},
+  addrow(){const f=U.f;f.players.push({num:f.next++,name:'',col:null})},
+  delrow(i){U.f.players.splice(i,1);U.f.foc=null},
+  up(i){i=+i;const a=U.f.players;[a[i-1],a[i]]=[a[i],a[i-1]]},
+  fill(i,n){U.f.players[i].name=n;U.f.foc=null},
+  toggle(n){const f=U.f,i=f.players.findIndex(p=>p.name===n);i<0?f.players.push({num:f.next++,name:n,col:null}):f.players.splice(i,1);U.q=''},
+  addq(){const f=U.f,n=U.q.trim();if(n&&!f.players.some(p=>norm(p.name)===norm(n)))f.players.push({num:f.next++,name:n,col:null});U.q=''},
+  fcol(i){open('fcol',{i:+i})},
+  setfcol(c){U.f.players[sh().i].col=c===''?null:+c;shut()},
+  start(){const f=U.f,s=parse(f.start)||0,m=mk(f.game.trim(),f.mode,f.players.map(p=>({...P(p.num,p.name.trim(),p.col,s)})),{start:s,high:f.high,next:f.next});M.push(m);U.undo=null;show(m.id)},
+  // scoring
+  tap(p,d){const m=cur();p=+p;d*=100;U.undo=null;touch();
+    if(m.mode==='rounds'){m.open[p]=(m.open[p]||0)+d;return}
+    const e=m.entries.at(-1);if(U.merge&&e?.p===p)e.v+=d;else m.entries.push({p,v:d});U.merge=1;
+    if(!m.entries.at(-1).v){m.entries.pop();U.merge=0}clearTimeout(mergeT);mergeT=setTimeout(()=>{U.merge=0;draw()},MERGE)},
+  pop(p,d){open('pop',{p:+p,d:+d,...key('0')})},
+  setr(p){open('pop',{p:+p,d:0,...key(raw(cur().open[p]))})},
+  k(k){const o=sh();let b=o.fresh&&/[\d.]/.test(k)?'':o.buf;o.fresh=false;
+    if(k==='<')b=b.slice(0,-1);else if(k==='-')b=b[0]==='-'?b.slice(1):'-'+b;else if(k==='.')b=b.includes('.')?b:(/\d/.test(b)?b:b+'0')+'.';
+    else if(!/\.\d\d$/.test(b)&&b.length<8)b=b.replace(/^(-?)0$/,'$1')+k;
+    o.buf=b;if(o.k==='round')o.vals[o.p]=parse(b)},
+  preset(d){const o=sh();o.buf=raw((parse(o.buf)||0)+d*100);o.fresh=false},
+  popok(){const o=sh(),m=cur(),v=parse(o.buf);touch();
+    if(m.mode==='rounds'){U.undo=null;m.open[o.p]=o.d?(m.open[o.p]||0)+v*o.d:v}else{snap();m.entries.push({p:o.p,v:v*o.d})}shut()},
+  clr(){cur().open[sh().p]=null;U.undo=null;shut()},
+  next(){const m=cur();snap();touch();m.rounds.push(m.open);m.open=m.players.map(()=>null)},
+  undo(){const m=cur();[m.entries,m.rounds,m.open,m.players]=JSON.parse(U.undo.s);U.undo=null;U.merge=0},
+  // history
+  hist(p){U.flt=U.v==='c'&&p!==undefined?+p:null;U.v==='b'?top().tab='history':page('history')},
+  flt(p){U.flt=p===''?null:+p},
+  entry(i){const m=cur();if(m.finished)return ACT.locked();open('entry',{i:+i,...key(raw(m.entries[i].v))})},
+  entok(){const o=sh();snap();touch();cur().entries[o.i].v=parse(o.buf);shut()},
+  entdel(){const o=sh();snap();touch();cur().entries.splice(o.i,1);shut()},
+  round(i,p){const m=cur();if(m.finished)return ACT.locked();const q=p===undefined?0:+p,vals=[...m.rounds[i]];open('round',{i:+i,p:q,vals,...key(raw(vals[q]))})},
+  rp(p){const o=sh();o.p=+p;o.buf=raw(o.vals[p]);o.fresh=true},
+  rnext(){const o=sh();ACT.rp((o.p+1)%o.vals.length)},
+  rok(){const o=sh();snap();touch();cur().rounds[o.i]=o.vals;shut()},
+  rdel(){open('ask',{t:`Delete round ${sh().i+1}?`,x:'Its scores are removed from every total. Later rounds are renumbered.',ok:'Delete round',a:'rdelok',del:1})},
+  rdelok(){shut();const o=shut();snap();touch();cur().rounds.splice(o.i,1)},
+  locked(){open('ask',{t:'This match is finished',x:'Reopen it to correct a score.',ok:'Reopen match',a:'reopen'})},
+  reopen(){const m=cur();m.finished=false;m.winners=null;touch();clear()},
+  // players
+  who(p){const m=cur(),x=p===undefined?null:m.players[p];open('who',{p:x?+p:null,name:x?.name||'',col:x?.col??null,start:raw(x?x.start:m.start)})},
+  wc(c){sh().col=c===''?null:+c},
+  wname(n){sh().name=n},
+  whook(){const m=cur(),o=sh(),s=parse(o.start)||0;
+    if(o.p==null){m.next??=Math.max(...m.players.map(p=>p.num))+1;m.players.push(P(m.next++,o.name.trim(),o.col,s));m.open.push(null);m.rounds.forEach(r=>r.push(null));U.undo=null}
+    else{const x=m.players[o.p];if(x.start!==s)snap();x.name=o.name.trim();x.col=o.col;x.start=s}touch();shut()},
+  leave(p){const m=cur();U.undo=null;m.players[p].left=true;m.open[p]=null;touch();if(sh()?.k==='who')shut()},
+  leaveq(p){const m=cur();if(m.open[p]!=null)open('ask',{t:`${nm(m,p)} has a score in this round`,x:'Leaving now discards it. Press "Next round" first to keep it.',ok:'Leave anyway',a:'leaveok:'+p,del:1});else ACT.leave(p)},
+  leaveok(p){shut();ACT.leave(p)},
+  ret(p){cur().players[p].left=false;U.undo=null;touch();if(sh()?.k==='who')shut()},
+  rm(p){const m=cur();p=+p;m.players.splice(p,1);m.open.splice(p,1);m.rounds.forEach(r=>r.splice(p,1));m.entries.forEach(e=>{if(e.p>p)e.p--});U.undo=null;shut()},
+  // match settings
+  ms(k,v){const m=cur();m[k]=k==='high'?v==='1':v;touch()},
+  // finishing: works on a copy, so cancelling at any step changes nothing
+  fin(){const m=cur();U.w=clone(m);m.mode==='rounds'&&m.open.some(v=>v!=null)?open('openr'):ACT.fin2()},
+  finr(keep){const w=U.w;if(+keep)w.rounds.push(w.open);w.open=w.players.map(()=>null);shut();ACT.fin2()},
+  fin2(){const t=firsts(U.w);t.length>1?open('tie',{t,pick:[]}):open('fin')},
+  pick(p){const a=sh().pick,i=a.indexOf(+p);i<0?a.push(+p):a.splice(i,1)},
+  finok(){const o=sh(),w=U.w;w.winners=o.pick||null;w.finished=true;w.date=Date.now();M[M.findIndex(m=>m.id===w.id)]=w;U.undo=null;clear();U.st=U.st.slice(0,U.v==='c'?1:2);if(top().tab)top().tab='scores'},
+  delq(id){const m=M.find(m=>m.id==id);open('ask',{t:m.bad?'Delete this unreadable match?':`Delete ${title(m)}?`,x:'It cannot be recovered, unless a backup contains it.',ok:'Delete match',a:'del:'+id,del:1})},
+  del(id){M=M.filter(m=>m.id!=id);clear();if(U.id==id){U.id=null;if(U.v==='c'){const l=byDate(live())[0];U.st=[{s:'match'}];if(l)U.id=l.id}else home()}else if(U.v==='c')open('drawer')},
+  // backup
+  exp(){const b=M.filter(m=>m.bad).length;open('info',{t:'Backup exported',x:`keepscore-2026-12-30.json contains ${plural(M.length-b,'match')}.${b?` ${plural(b,'unreadable match')} could not be included.`:''}`})},
+  file(k){shut();if(k==='ok')open('ask',{t:'Import this backup?',x:'2 matches will be added and 1 updated. Nothing on this phone will be deleted.',ok:'Import',a:'imp'});else open('info',k==='new'?{t:'Update the app first',x:'This backup was made by a newer version of KeepScore. Nothing was imported.'}:{t:'This backup is damaged',x:'Nothing was imported. Try another copy of the file.'})},
+  imp(){shut();for(const g of['Azul','Belote'])M.push(mk(g,'free',[P(1,'Alice'),P(2,'Paul')],{entries:[{p:0,v:3100},{p:1,v:2800}],finished:true,date:Date.now()-60*DAY}));open('info',{t:'Backup imported',x:'2 matches added, 1 updated.'})},
+  var(d){const k=Object.keys(VAR);location.hash=k[(k.indexOf(U.v)+ +d+3)%3]},
+};
+
+// ---------- shared pieces
+const COL=c=>`background:${PAL[c][1]};color:${PAL[c][2]}`;
+const dot=c=>`<span class="dot${c==null?' no':''}" style="flex:none;${c==null?'':COL(c)}"></span>`;
+const head=(t,r='',b=1)=>`<header>${b?btn('back','‹','ic','aria-label="Back"'):''}<h1>${t}</h1>${r}</header>`;
+const warn=()=>U.fail?`<div class="warn" role="alert"><b>Latest changes not saved.</b> Keep the app open. It tries again at your next change.</div>`:'';
+const undo=()=>U.undo&&U.undo.id===U.id?btn('undo','Undo'):'';
+const seg=(a,v,o)=>`<div class="seg">${o.map(([k,t])=>btn(a+':'+k,t,k===v?'on':'',`aria-pressed="${k===v}"`)).join('')}</div>`;
+const inp=(id,v,x='')=>`<input id="${id}" value="${esc(v)}" autocomplete="off" maxlength="30" ${x}>`;
+const chips=(l,a)=>l.length?`<div class="chips">${l.join('')}</div>`:'';
+const sheet=(b,c='')=>`<div class="scrim ${c}" data-a="shut"><div class="sheet">${b}</div></div>`;
+const keypad=(ok,t,bad,left)=>{const d=(...k)=>k.map(x=>btn('k:'+x,x)).join('');return`<div class="keys">${d(1,2,3)}${btn('k:<','⌫','fn','aria-label="Delete digit"')}${d(4,5,6)}${left}${d(7,8,9)}${btn(ok,t,'go',bad?'disabled':'')}${btn('k:.','.')}${btn('k:0','0','w')}</div>`};
+const pm=btn('k:-','±','fn','aria-label="Change sign"');
+const swatches=(a,c)=>`<div class="sws">${btn(a+':','None','sw none'+(c==null?' on':''))}${PAL.map((x,i)=>btn(a+':'+i,c===i?'✓':'','sw',`style="${COL(i)}" aria-label="${x[0]}"`)).join('')}</div>`;
+const li=(a,t,s='',c='')=>btn(a,`<span class="${c}">${t}${s?`<small>${s}</small>`:''}</span>`,'li');
+
+function item(m,more){
+  if(m.bad)return`<div class="it">${btn('open:'+m.id,`<b class="del">Unreadable match</b><span>The file is damaged</span>`,'go')}</div>`;
+  const who=m.game?idx(m).map(p=>nm(m,p)).join(', '):'';
+  return`<div class="it">${btn('open:'+m.id,`<b>${esc(title(m))}</b>${who?`<span>${esc(who)}</span>`:''}<span class="${m.finished?'won':''}">${m.finished?esc(wins(m))+', ':m.mode==='rounds'?`Round ${m.rounds.length+1}, `:''}${day(m.date)}</span>`,'go')}${more?btn('row:'+m.id,'⋮','x','aria-label="More"'):''}</div>`;
+}
+const none=`<div class="empty"><b>No matches yet</b>Start one to keep score. It is saved as you play.</div>`;
+const split=(more)=>{const a=byDate(live()),b=byDate(M.filter(m=>m.bad||m.finished));return(a.length?`<h2>In progress</h2>${a.map(m=>item(m,more)).join('')}`:'')+(b.length?`<h2>Finished</h2>${b.map(m=>item(m,more)).join('')}`:'')||none};
+
+function cards(m){
+  const c=p=>{const x=m.players[p],off=x.left||m.finished,f=m.mode==='free',mg=f&&U.merge&&m.entries.at(-1)?.p===p?m.entries.at(-1):null;
+    const h=f?m.entries.filter(e=>e.p===p&&e!==mg).map(e=>e.v):m.rounds.map(r=>r[p]),b=f?mg?.v:m.open[p];
+    return`<section class="card${x.left?' off':''}"><div class="n${x.col==null?'':' c'}" ${x.col==null?'':`style="${COL(x.col)}"`}><small>${x.left?'Left':rank(m,p)}</small>${btn('who:'+p,esc(nm(m,p)))}</div>${off?'':btn(`tap:${p}:-1`,'−','pm',`data-hold aria-label="${esc(nm(m,p))} minus"`)}<div class="s"><strong>${fmt(total(m,p))}</strong>${b==null||off?'':btn(f?'hist:'+p:'setr:'+p,sign(b),'bdg'+(b<0?' neg':''))}</div>${off?'':btn(`tap:${p}:1`,'+','pm',`style="grid-column:3" data-hold aria-label="${esc(nm(m,p))} plus"`)}${btn('hist:'+p,h.slice(-6).reverse().map(v=>`<span class="${v<0?'neg':''}">${v==null?'–':sign(v)}</span>`).join(''),'hs',`aria-label="History of ${esc(nm(m,p))}"`)}</section>`};
+  const gone=idx(m).filter(p=>m.players[p].left);
+  if(U.v==='c')return`<main class="cards">${idx(m).map(c).join('')}</main>`;
+  if(U.v==='b')return`<main class="cards">${here(m).map(c).join('')}</main>`;
+  return`<main class="cards g">${here(m).map(c).join('')}${gone.length?`<div class="gone">${gone.map(p=>btn('who:'+p,`<span>${esc(nm(m,p))}<small>Left the match</small></span><b>${fmt(total(m,p))}</b>`,'li')).join('')}</div>`:''}</main>`;
+}
+const nextBtn=m=>m.mode==='rounds'&&!m.finished?`<div class="acts">${btn('next',`Next round<span style="font-weight:400"> (${m.open.filter(v=>v!=null).length} of ${here(m).length} scored)</span>`,'big',m.open.some(v=>v!=null)?'':'disabled')}</div>`:'';
+const ranking=m=>[...here(m)].sort((a,b)=>rank(m,a)-rank(m,b)).map(p=>`<div class="rk${rank(m,p)===1?' w':''}"><i>${rank(m,p)}</i><span>${esc(nm(m,p))}</span><b>${fmt(total(m,p))}</b></div>`).join('')+idx(m).filter(p=>m.players[p].left).map(p=>`<div class="rk off"><i></i><span>${esc(nm(m,p))}, left</span><b>${fmt(total(m,p))}</b></div>`).join('');
+
+// ---------- history, three ways
+const nil='<div class="empty"><b>No scores yet</b></div>';
+function log(m,flt){const run=m.players.map(p=>p.start);return m.entries.map((e,i)=>{run[e.p]+=e.v;return flt!=null&&flt!==e.p?'':btn('entry:'+i,`<span>${esc(nm(m,e.p))}</span><b>${sign(e.v)}</b><i style="min-width:56px;text-align:right">${fmt(run[e.p])}</i>`,'li')}).reverse().join('')||nil}
+function grid(m){
+  const hd=`<thead><tr><th class="k"></th>${idx(m).map(p=>`<th><span>${esc(nm(m,p))}</span><strong>${fmt(total(m,p))}</strong></th>`).join('')}</tr></thead>`;let b=m.players.some(p=>p.start)?`<tr><th class="k">Start</th>${idx(m).map(p=>`<td>${btn('who:'+p,fmt(m.players[p].start))}</td>`).join('')}</tr>`:'';
+  if(m.mode==='rounds')b+=m.rounds.map((r,i)=>`<tr><th class="k">${btn('round:'+i,i+1)}</th>${r.map((v,p)=>`<td>${btn(`round:${i}:${p}`,fmt(v))}</td>`).join('')}</tr>`).join('');
+  else{const c=idx(m).map(p=>m.entries.map((e,i)=>({...e,i})).filter(e=>e.p===p));for(let r=0;r<Math.max(0,...c.map(x=>x.length));r++)b+=`<tr><th class="k"></th>${c.map(x=>`<td>${x[r]?btn('entry:'+x[r].i,sign(x[r].v)):''}</td>`).join('')}</tr>`}
+  return`<table class="tb">${hd}<tbody>${b}</tbody></table>${b?'':nil}`;
+}
+const rcards=m=>m.rounds.map((r,i)=>btn('round:'+i,`<b>Round ${i+1}</b><span>${r.map((v,p)=>`<span><em>${esc(nm(m,p))}</em>${fmt(v)}</span>`).join('')}</span>`,'rc')).reverse().join('')||nil;
+const histC=m=>m.mode==='rounds'?rcards(m):`<div class="chips" style="padding:8px 16px">${btn('flt:','Everyone',U.flt==null?'on':'')}${idx(m).map(p=>btn('flt:'+p,esc(nm(m,p)),U.flt===p?'on':'')).join('')}</div>${log(m,U.flt)}`;
+
+// ---------- blocks used inside a match
+const canAdd=m=>m.players.length<MAX;
+const full='<p class="note">This match has had 16 players, the most it can hold. Players who left count.</p>';
+function players(m){return idx(m).map(p=>{const x=m.players[p];return`<div class="li">${dot(x.col)}${btn('who:'+p,`${esc(nm(m,p))}<small>${x.left?'Left with ':''}${fmt(total(m,p))}</small>`,'','style="flex:1;min-height:48px"')}${m.finished?'':x.left?btn('ret:'+p,'Return','bt'):btn('leaveq:'+p,'Leave','bt',here(m).length<2?'disabled':'')}</div>`}).join('')+(m.finished?'':canAdd(m)?`<div class="acts">${btn('who','Add a player','big alt')}</div>`:`<div class="p">${full}</div>`)}
+function settings(m){const k=scored(m)>0,dis=m.finished;
+  return`<label for="mgame">Game</label>${inp('mgame',m.game,'placeholder="Optional"')}`+(dis?'':`<div class="lb">Winner</div>${seg('ms:high',m.high?'1':'0',[['1','Highest total'],['0','Lowest total']])}<div class="lb">Scoring</div>${k?`<p style="margin:0">${m.mode==='free'?'Free scoring':'Round scoring'}</p><p class="note" style="margin:0">Can only change while the match has no scores.</p>`:seg('ms:mode',m.mode,[['free','Free scoring'],['rounds','Round scoring']])}<label for="mstart">Starting score for new players</label>${inp('mstart',U.ms??raw(m.start),'inputmode="decimal"')}`)}
+const finBtn=(m,c='')=>m.finished?'':btn('fin','Finish match','big '+c,scored(m)?'':'disabled');
+
+// ---------- pages
+const PG={
+  list(){
+    if(U.v==='a')return head('KeepScore',btn('sheet:appmenu','⋮','ic r','aria-label="Menu"'),0)+warn()+`<main style="padding-bottom:88px">${split(true)}</main>${btn('form','New match','fab')}`;
+    const t=top().tab||'matches';
+    return head(t==='backup'?'Backup':'KeepScore','',0)+warn()+(t==='backup'?`<main class="p">${backup()}</main>`:`<main>${split(false)}</main><div class="acts">${btn('form','New match','big')}</div>`)+`<nav class="tabs">${btn('tab:matches','Matches',t==='matches'?'on':'')}${btn('tab:backup','Backup',t==='backup'?'on':'')}</nav>`;
+  },
+  match(){
+    const m=cur();
+    if(!m)return head('KeepScore',btn('sheet:drawer','Matches'),0)+warn()+`<main>${none}</main><div class="acts">${btn('form','New match','big')}</div>`;
+    const t=esc(title(m));
+    if(U.v==='a')return head(t,undo()+btn('hist','History')+btn('sheet:menu','⋮','ic r','aria-label="Menu"'))+warn()+(m.finished?`<div class="ban"><b>${esc(wins(m))}</b><div>${btn('form:'+m.id,'Play again','big')}${btn('reopen','Reopen','big alt')}</div></div>`:'')+cards(m)+nextBtn(m);
+    if(U.v==='b'){const b=top().tab,T=[['scores',m.finished?'Result':'Scores'],['history','History'],['players','Players'],['match','Match']];
+      const body={scores:()=>m.finished?`<main>${ranking(m)}</main><div class="acts">${btn('reopen','Reopen','big alt')}${btn('form:'+m.id,'Play again','big')}</div>`:cards(m)+nextBtn(m),history:()=>`<main>${grid(m)}</main>`,players:()=>`<main>${players(m)}</main>`,
+        match:()=>`<main class="p">${settings(m)}</main><div class="acts col">${finBtn(m)}${btn('form:'+m.id,'Play again','big alt')}${btn('delq:'+m.id,'Delete match','big del')}</div>`}[b]();
+      return head(t,undo())+warn()+body+`<nav class="tabs">${T.map(([k,n])=>btn('tab:'+k,n,k===b?'on':'')).join('')}</nav>`}
+    return`<header>${btn('sheet:drawer','☰','ic','aria-label="Matches"')}<h1>${btn('sheet:match',t+' ▾','','style="max-width:100%;overflow:hidden;text-overflow:ellipsis;height:48px"')}</h1>${undo()}${m.finished?'':btn('fin','Finish','',scored(m)?'':'disabled')}</header>`+warn()+(m.finished?`<main>${ranking(m)}<h2>History</h2>${histC(m)}</main><div class="acts">${btn('reopen','Reopen','big alt')}${btn('form:'+m.id,'Play again','big')}</div>`:cards(m)+nextBtn(m));
+  },
+  history(){const m=cur();return head('History',undo())+warn()+`<main>${U.v==='c'?histC(m):m.mode==='rounds'?grid(m):log(m)}</main>`},
+  players(){return head('Players')+warn()+`<main>${players(cur())}</main>`},
+  settings(){return head('Match settings')+warn()+`<main class="p">${settings(cur())}</main>`},
+  backup(){return head('Backup')+warn()+`<main class="p">${backup()}</main>`},
+  form(){
+    const f=U.f,n=f.players.length,bad=dupes(f),few=n<2,t=f.again?'Play again':'New match';
+    const err=bad?'<p class="err">Two players have the same name.</p>':'';
+    const game=`<label for="fgame">Game</label>${inp('fgame',f.game,'placeholder="Optional"')}${f.foc==='game'||U.v==='b'?chips(sugg('game',f.game).slice(0,5).map((g,i)=>btn('fgame:'+i,esc(g)))):''}`;
+    const win=`<div class="lb">Winner</div>${seg('set:high',f.high?'1':'0',[['1','Highest total'],['0','Lowest total']])}<label for="fstart">Starting score</label>${inp('fstart',f.start,'inputmode="decimal"')}`;
+    const taken=f.players.map(p=>p.name).filter(Boolean),go=(x='')=>btn('start',few?'Add at least 2 players':'Start match','big',few||bad||x?'disabled':'');
+    if(U.v==='a'){
+      const i=+f.foc;
+      return head(t)+warn()+`<main class="p">${game}<div class="lb">Players</div>${f.players.map((p,j)=>`<div class="pr">${btn('fcol:'+j,dot(p.col),'','aria-label="Colour"')}${inp('fp'+j,p.name,`placeholder="Player ${p.num}"`)}${j?btn('up:'+j,'↑','','aria-label="Move up"'):'<span style="width:44px;flex:none"></span>'}${btn('delrow:'+j,'✕','',`aria-label="Remove" ${n<3?'disabled':''}`)}</div>${f.foc===String(j)?chips(sugg('player',p.name,taken).slice(0,6).map(x=>btn(`fill:${j}:${esc(x)}`,esc(x)))):''}`).join('')}${err}${n<MAX?btn('addrow','Add a player','big alt'):'<p class="note">16 players is the most a match can have.</p>'}<div class="lb">Scoring</div>${seg('set:mode',f.mode,[['free','Free scoring'],['rounds','Round scoring']])}<p class="note">${f.mode==='free'?'Change any score at any time.':'Enter one score per player, round by round.'}</p>${win}</main><div class="acts">${go()}</div>`;
+    }
+    const q=U.q,isNew=q.trim()&&!names('player').concat(taken).some(x=>norm(x)===norm(q));
+    if(U.v==='b'){
+      if(f.step==1)return head(t,'<span style="padding:0 12px;color:var(--dim)">1 of 2</span>')+warn()+`<main class="p">${game}<div class="lb">Scoring</div>${btn('set:mode:free','<b>Free scoring</b>Change any score at any time, as in Carcassonne.','mode'+(f.mode==='free'?' on':''))}${btn('set:mode:rounds','<b>Round scoring</b>Enter one score per player each round, as in Rummy.','mode'+(f.mode==='rounds'?' on':''))}${win}</main><div class="acts">${btn('step:2','Choose players','big')}</div>`;
+      return head(t,'<span style="padding:0 12px;color:var(--dim)">2 of 2</span>')+warn()+`<main><div class="p" style="padding-bottom:0"><label for="fq">Find or add a name</label>${inp('fq',q)}</div>${n?`<h2>Playing, in this order</h2>`:''}${f.players.map((p,j)=>`<div class="li"><i>${j+1}</i>${btn('fcol:'+j,dot(p.col),'','aria-label="Colour"')}<span>${esc(p.name||'Player '+p.num)}</span>${j?btn('up:'+j,'↑','bt','aria-label="Move up"'):''}${btn('delrow:'+j,'Remove','bt')}</div>`).join('')}<h2>Add</h2>${isNew&&n<MAX?li('addq',`Add “${esc(q.trim())}”`):''}${n<MAX?li('addrow','Player without a name'):''}${n<MAX?sugg('player','',taken).filter(x=>norm(x).includes(norm(q))).map(x=>li('toggle:'+esc(x),esc(x))).join(''):'<p class="note" style="padding:0 16px">16 players is the most a match can have.</p>'}</main><div class="acts">${go()}</div>`;
+    }
+    const all=[...new Set([...names('player'),...taken])].filter(x=>norm(x).includes(norm(q)));
+    return head(t)+warn()+`<main class="p">${game}<h2>Tap the players in table order</h2><div class="chips" style="padding-top:0">${all.map(x=>{const j=f.players.findIndex(p=>p.name===x);return btn('toggle:'+esc(x),(j<0?'':j+1+'. ')+esc(x),j<0?'':'on',j<0&&n>=MAX?'disabled':'')}).join('')}${f.players.map((p,j)=>p.name?'':btn('delrow:'+j,`${j+1}. Player ${p.num}`,'on')).join('')}${n<MAX?btn('addrow','+ No name'):''}</div><div style="display:flex;gap:8px">${inp('fq',q,'placeholder="New name" aria-label="New name"')}${btn('addq','Add','big alt',`style="flex:none;width:80px;min-height:48px" ${isNew&&n<MAX?'':'disabled'}`)}</div><h2>Rules</h2>${btn('sheet:rules',`<span>${f.mode==='free'?'Free scoring':'Round scoring'}, ${f.high?'highest':'lowest'} total wins, starts at ${esc(f.start||0)}</span><i style="color:var(--acc)">Change</i>`,'li','style="padding-inline:0"')}</main><div class="acts">${go()}</div>`;
+  },
+};
+const backup=()=>`<h2>Export</h2><p style="margin:0 0 12px">Saves every match in one file. If you lose this phone or uninstall KeepScore, every match you have not exported is lost.</p>${btn('exp','Export a backup','big',M.some(m=>!m.bad)?'':'disabled')}<h2 style="padding-top:28px">Import</h2><p style="margin:0 0 12px">Adds the matches from a backup to this phone. Nothing is deleted.</p>${btn('sheet:files','Import a backup','big alt')}`;
+
+// ---------- sheets
+const SH={
+  info:o=>sheet(`<header><h1>${o.t}</h1></header><div class="p">${esc(o.x)}</div><div class="acts">${btn('shut','OK','big')}</div>`),
+  ask:o=>sheet(`<header><h1>${esc(o.t)}</h1></header><div class="p">${o.x}</div><div class="acts">${btn('shut','Cancel','big alt')}${btn(o.a,o.ok,'big'+(o.del?' del':''))}</div>`),
+  bad:o=>sheet(`<header><h1>Unreadable match</h1></header><div class="p">The file of this match is damaged, so it cannot be opened. If a backup contains it, import that backup to get it back.</div><div class="acts">${btn('delq:'+o.id,'Delete','big del')}${btn('shut','Keep','big')}</div>`),
+  files:()=>sheet(`<header><h1>Android file picker</h1></header><p class="p" style="margin:0">Stand-in for the system screen.</p>${li('file:ok','keepscore-2026-12-12.json')}${li('file:new','From a newer app version')}${li('file:bad','A damaged file')}`),
+  appmenu:()=>sheet(`${li('page:backup','Backup','Export or import every match')}`),
+  row:o=>{const m=M.find(m=>m.id===o.id);return sheet(`<header><h1>${esc(title(m))}</h1></header>${li('form:'+m.id,'Play again','New match with the same players')}${li('delq:'+m.id,'Delete match','','del')}`)},
+  menu:()=>{const m=cur();return sheet((m.finished?'':li('page:players','Players','Add someone, or mark a player as having left'))+li('page:settings','Match settings')+li('form:'+m.id,'Play again','New match with the same players')+li('delq:'+m.id,'Delete match','','del')+(m.finished?'':`<div class="acts">${finBtn(m)}</div>`))},
+  match:()=>{const m=cur();return sheet(`<header><h1>${esc(title(m))}</h1>${btn('shut','Close')}</header><main><h2 style="padding-top:0">Players</h2>${players(m)}<div class="p">${settings(m)}</div>${li('form:'+m.id,'Play again','New match with the same players')}${li('delq:'+m.id,'Delete match','','del')}</main>`)},
+  drawer:()=>sheet(`<header><h1>Matches</h1></header><div class="acts">${btn('form','New match','big')}</div><main>${split(false)}</main>${li('page:backup','Backup')}`,'side'),
+  rules:()=>{const f=U.f;return sheet(`<header><h1>Rules</h1></header><main class="p"><div class="lb">Scoring</div>${seg('set:mode',f.mode,[['free','Free scoring'],['rounds','Round scoring']])}<div class="lb">Winner</div>${seg('set:high',f.high?'1':'0',[['1','Highest total'],['0','Lowest total']])}<label for="fstart">Starting score</label>${inp('fstart',f.start,'inputmode="decimal"')}</main><div class="acts">${btn('shut','OK','big')}</div>`)},
+  fcol:o=>sheet(`<header><h1>Colour</h1></header><div class="p">${swatches('setfcol',U.f.players[o.i].col)}</div>`),
+  pop:o=>{const m=cur(),v=parse(o.buf),n=esc(nm(m,o.p));return sheet(`<div class="kt"><b>${o.d?(o.d>0?'Add to ':'Subtract from ')+n:n+', this round'}</b><output>${o.d>0?'+':o.d<0?'−':''}${o.buf.replace('-','−')||'–'}</output></div><div class="pre">${o.d?[1,5,10,20].map(d=>btn('preset:'+d,'+'+d)).join(''):btn('clr','Clear to no score')}</div>`+keypad('popok','OK',m.mode==='rounds'?v==null:!v,o.d?btn('shut','Cancel','fn'):pm))},
+  entry:o=>{const m=cur(),e=m.entries[o.i];return sheet(`<div class="kt"><b>${esc(nm(m,e.p))}<small>was ${sign(e.v)}</small></b><output>${o.buf.replace('-','−')||'–'}</output></div><div class="pre">${btn('entdel','Delete entry','del','style="border-color:currentColor"')}</div>`+keypad('entok','Save',!parse(o.buf),pm))},
+  round:o=>{const m=cur();return sheet(`<header><h1>Correct round ${o.i+1}</h1>${btn('rdel','Delete','del')}${btn('shut','Cancel')}</header><main>${idx(m).map(p=>btn('rp:'+p,`<span>${esc(nm(m,p))}</span><output>${o.p===p?o.buf.replace('-','−')||'–':fmt(o.vals[p])}</output>`,'rr'+(o.p===p?' on':''))).join('')}</main>`+keypad('rnext','Next player',false,pm)+`<div class="acts">${btn('rok','Save round '+(o.i+1),'big',o.vals.some(v=>v!=null)?'':'disabled')}</div>`)},
+  who:o=>{const m=cur(),x=o.p==null?null:m.players[o.p],oth=idx(m).filter(p=>p!==o.p),taken=oth.map(p=>nm(m,p)),num=x?x.num:m.next??Math.max(...m.players.map(p=>p.num))+1;
+    const dup=o.name.trim()&&taken.some(n=>norm(n)===norm(o.name));
+    return sheet(`<header><h1>${x?esc(nm(m,o.p)):'Add a player'}</h1></header><main class="p"><label for="wname" style="margin-top:0">Name</label>${inp('wname',o.name,`placeholder="Player ${num}"`)}${dup?'<p class="err">Another player already has this name.</p>':''}${o.foc?chips(sugg('player',o.name,taken).slice(0,5).map(n=>btn('wname:'+esc(n),esc(n)))):''}<div class="lb">Colour</div>${swatches('wc',o.col)}${m.finished?'':`<label for="wstart">Starting score</label>${inp('wstart',o.start,'inputmode="decimal"')}`}${!x||m.finished?'':`<div style="display:flex;gap:8px;margin-top:16px">${x.left?btn('ret:'+o.p,'Return to match','big alt'):btn('leaveq:'+o.p,'Leave match','big alt',here(m).length<2?'disabled':'')}${!has(m,o.p)&&m.players.length>2?btn('rm:'+o.p,'Remove','big del'):''}</div>`}</main><div class="acts">${btn('shut','Cancel','big alt')}${btn('whook',x?'OK':'Add','big',dup?'disabled':'')}</div>`)},
+  openr:()=>{const w=U.w,n=w.open.filter(v=>v!=null).length;return sheet(`<header><h1>Round ${w.rounds.length+1} is still open</h1></header><div class="p">${n} of ${plural(here(w).length,'player')} ${n===1?'has':'have'} a score in it.</div><div class="acts col">${btn('finr:1','Count this round and finish','big')}${btn('finr:0','Discard this round and finish','big del')}${btn('shut','Keep playing','big alt')}</div>`)},
+  fin:()=>sheet(`<header><h1>Finish this match?</h1></header><div class="p">${esc(wins(U.w))}.</div><div class="acts">${btn('shut','Keep playing','big alt')}${btn('finok','Finish','big')}</div>`),
+  tie:o=>{const w=U.w;return sheet(`<header><h1>Tie for first place</h1></header><div class="p" style="padding-bottom:4px">${esc(and(o.t.map(p=>nm(w,p))))} have ${fmt(total(w,o.t[0]))}. Check your game’s rules, then choose who wins. You can choose several.</div><main>${o.t.map(p=>btn('pick:'+p,`<span>${esc(nm(w,p))}</span><b style="color:var(--acc)">${o.pick.includes(p)?'Wins ☑':'☐'}</b>`,'li',`aria-pressed="${o.pick.includes(p)}"`)).join('')}</main><div class="acts">${btn('shut','Keep playing','big alt')}${btn('finok','Finish','big',o.pick.length?'':'disabled')}</div>`)},
+};
+
+// ---------- typing
+const IN={
+  fgame:v=>U.f.game=v,fstart:v=>U.f.start=v,fq:v=>U.q=v,
+  mgame:v=>cur().game=v,mstart:v=>{U.ms=v;cur().start=parse(v)||0},
+  wname:v=>sh().name=v,wstart:v=>sh().start=v,
+};
+document.addEventListener('input',e=>{const i=e.target;if(i.tagName!=='INPUT')return;/^fp\d/.test(i.id)?U.f.players[i.id.slice(2)].name=i.value:IN[i.id](i.value);draw()});
+document.addEventListener('focusin',e=>{const i=e.target.id||'';if(i==='fgame')U.f.foc='game';else if(/^fp\d/.test(i))U.f.foc=i.slice(2);else if(i==='wname')sh().foc=1;else return;draw()});
+document.addEventListener('focusout',e=>{if(e.target.id==='mstart'){U.ms=null}});
+
+// ---------- rendering: patch the DOM so scroll, focus and held buttons survive
+function morph(a,b){
+  const x=[...a.childNodes],y=[...b.childNodes];
+  y.forEach((n,i)=>{const o=x[i];
+    if(!o)a.append(n);else if(o.nodeName!==n.nodeName||(n.id||'')!==(o.id||''))o.replaceWith(n);else if(n.nodeType===3){if(o.data!==n.data)o.data=n.data}
+    else{for(const t of[...o.attributes])if(!n.hasAttribute(t.name))o.removeAttribute(t.name);for(const t of n.attributes)if(o.getAttribute(t.name)!==t.value)o.setAttribute(t.name,t.value);if(o.tagName==='INPUT'&&o.value!==n.getAttribute('value'))o.value=n.getAttribute('value');morph(o,n)}});
+  x.slice(y.length).forEach(n=>n.remove());
+}
+let lastPg='';
+function draw(){
+  const t=document.createElement('div'),s=sh(),pg=[U.v,U.st.length,top().s,top().tab,U.id,U.f?.step]+'';
+  t.innerHTML=PG[top().s]()+(s?SH[s.k](s):'');
+  if(pg!==lastPg){lastPg=pg;app.replaceChildren(...t.childNodes)}else morph(app,t);
+  $('.var').textContent=`${U.v.toUpperCase()} ${VAR[U.v]}`;
+}
+const run=a=>{const[f,...x]=a.split(':');ACT[f](...x);draw()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(held){held=false;return}if(b.classList.contains('scrim')&&e.target!==b)return;run(b.dataset.a)});
+document.addEventListener('pointerdown',e=>{held=false;clearTimeout(holdT);const b=e.target.closest('[data-hold]');if(b)holdT=setTimeout(()=>{held=true;run(b.dataset.a.replace(/^\w+/,'pop'))},450)});
+for(const e of['pointerup','pointercancel','blur'])window.addEventListener(e,()=>clearTimeout(holdT));
+document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select')){if(e.key==='Enter'&&e.target.id==='fq')run('addq');return}if(e.key==='Escape')run('back');if(e.key==='ArrowLeft')run('var:-1');if(e.key==='ArrowRight')run('var:1')});
+const sel=$('#proto select');
+const load=()=>{reset((location.hash.match(/^#([abc])$/)||[])[1]||'a',sel.value);draw()};
+sel.addEventListener('change',load);window.addEventListener('hashchange',load);load();
+window.T={run,get U(){return U},get M(){return M},sel,load};
+}
+</script>
+</body>
+</html>
