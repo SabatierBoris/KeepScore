@@ -1,0 +1,50 @@
+name: Emulators
+
+# Every check on the oldest and the latest Android versions
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-apk
+        id: build
+        with:
+          arch: x86_64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: keepscore-dev-x86_64
+          path: ${{ steps.build.outputs.apk }}
+          if-no-files-found: error
+
+  check:
+    name: check API ${{ matrix.api-level }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: ["28", "37.0"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: keepscore-dev-x86_64
+          path: apk
+      - uses: ./.github/actions/device-checks
+        with:
+          apk: apk/app-debug.apk
+          api-level: ${{ matrix.api-level }}
+          arguments: --full
