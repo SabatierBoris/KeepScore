@@ -71,7 +71,7 @@ pub fn Translated(languages: Vec<String>, children: Element) -> Element {
     children
 }
 
-/// The text called `$id` in the current language: `text!("match-total", total = "15")`.
+/// The text called `$id` in the current language: `text!("rank", rank = 2)`.
 macro_rules! text {
     ($id:literal $(, $name:ident = $value:expr)* $(,)?) => {
         $crate::i18n::translate($id, &[$((stringify!($name), $value.to_string())),*])
@@ -105,6 +105,7 @@ pub fn number(hundredths: i64) -> String {
 }
 
 /// The day of a time in milliseconds since 1970, such as "30 Dec 2026", where the phone is.
+#[allow(dead_code, reason = "first used by the list of saved Matches")]
 pub fn date(milliseconds: i64) -> String {
     format_date(language(), milliseconds, TimeZone::system())
 }

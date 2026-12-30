@@ -7,9 +7,13 @@ mod i18n;
 mod navigation;
 mod pages;
 mod platform;
+mod state;
 #[cfg(test)]
 mod test_app;
+#[cfg(test)]
+mod test_dom;
 mod theme;
+mod wording;
 
 fn main() {
     dioxus::launch(App);
@@ -17,6 +21,7 @@ fn main() {
 
 #[component]
 fn App() -> Element {
+    state::State::provide();
     let languages = platform::use_languages();
 
     rsx! {

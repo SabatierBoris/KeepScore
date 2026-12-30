@@ -1,0 +1,5 @@
+---
+source: crates/app/src/pages/match_page.rs
+expression: "TestApp::at(\"/new\").html()"
+---
+<main><h1>New Match</h1><div class="form"><input aria-label="Game" placeholder="Game" maxlength=30/><h2>Players</h2><div class="field"><input aria-label="Player 1" placeholder="Player 1" maxlength=30/></div><div class="field"><input aria-label="Player 2" placeholder="Player 2" maxlength=30/></div><button>Add a Player</button><button class="primary">Start</button></div></main>

@@ -1,26 +1,46 @@
 //! Runs the whole app in tests, with a stand-in for the web view and the phone.
 
 use std::{
-    cell::RefCell,
+    any::Any,
+    cell::{Cell, RefCell},
     collections::VecDeque,
     rc::Rc,
     task::{Context, Poll, Waker},
+    time::Duration,
 };
 
 use dioxus::{
-    core::NoOpMutations,
     document::{Document, Eval, EvalError, Evaluator},
     history::{History, MemoryHistory},
     prelude::*,
     router::components::HistoryProvider,
 };
+use dioxus_html::{
+    PlatformEventData, SerializedFormData, SerializedHtmlEventConverter, SerializedMouseData,
+    set_event_converter,
+};
+use domain::Time;
 use futures_util::FutureExt;
 use serde_json::Value;
+use tokio::runtime::{Builder, Runtime};
 
-use crate::App;
+use crate::{App, test_dom::TestDom};
 
+thread_local! {
+    static NOW: Cell<Time> = const { Cell::new(1_798_632_000_000) };
+}
+
+/// The time in the test, which only [`TestApp::wait`] changes.
+pub fn now() -> Time {
+    NOW.get()
+}
+
+/// Its elements are found by the name a screen reader gives them.
 pub struct TestApp {
     dom: VirtualDom,
+    page: TestDom,
+    /// Makes the app's timers follow the time of the test.
+    timers: Runtime,
     web_view: WebView,
 }
 
@@ -40,8 +60,16 @@ impl TestApp {
         let web_view = WebView::default();
         let dom = VirtualDom::new_with_props(AppAt, AppAtProps { path })
             .with_root_context(Rc::new(web_view.clone()) as Rc<dyn Document>);
-        let mut app = Self { dom, web_view };
-        app.dom.rebuild_in_place();
+        set_event_converter(Box::new(SerializedHtmlEventConverter));
+        let mut timers = Builder::new_current_thread();
+        timers.enable_time().start_paused(true);
+        let mut app = Self {
+            dom,
+            page: TestDom::default(),
+            timers: timers.build().unwrap(),
+            web_view,
+        };
+        app.dom.rebuild(&mut app.page);
         app.settle();
         app.change_languages(&["en-US"]);
         app
@@ -55,6 +83,37 @@ impl TestApp {
 
     pub fn html(&self) -> String {
         dioxus_ssr::render(&self.dom)
+    }
+
+    /// Taps the button or link called `name`.
+    pub fn tap(&mut self, name: &str) {
+        self.send_event("click", name, SerializedMouseData::default());
+    }
+
+    /// Replaces the text of the field called `name`.
+    pub fn type_into(&mut self, name: &str, text: &str) {
+        self.send_event(
+            "input",
+            name,
+            SerializedFormData::new(text.to_string(), vec![]),
+        );
+    }
+
+    fn send_event(&mut self, event: &str, name: &str, data: impl Any) {
+        let element = self.page.find(event, name);
+        let data: Rc<dyn Any> = Rc::new(PlatformEventData::new(Box::new(data)));
+        self.dom
+            .runtime()
+            .handle_event(event, Event::new(data, true), element);
+        self.settle();
+    }
+
+    /// Lets time pass.
+    pub fn wait(&mut self, milliseconds: Time) {
+        NOW.set(NOW.get() + milliseconds);
+        let duration = Duration::from_millis(milliseconds as u64);
+        self.timers.block_on(tokio::time::advance(duration));
+        self.settle();
     }
 
     pub fn press_back(&mut self) {
@@ -80,8 +139,9 @@ impl TestApp {
 
     /// Runs effects and tasks until nothing is left to do.
     fn settle(&mut self) {
+        let _timers = self.timers.enter();
         while self.dom.wait_for_work().now_or_never().is_some() {
-            self.dom.render_immediate(&mut NoOpMutations);
+            self.dom.render_immediate(&mut self.page);
         }
     }
 }
