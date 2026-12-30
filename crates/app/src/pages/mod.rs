@@ -6,6 +6,7 @@ mod match_list;
 mod match_page;
 mod match_settings;
 mod new_match;
+mod round_table;
 
 pub use about::About;
 pub use history::History;

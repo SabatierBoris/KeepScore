@@ -215,6 +215,64 @@ header h1 {
     border: 2px solid currentColor;
 }
 
+/* Scrolls by itself, so that the names and the Round numbers stay in sight */
+.table {
+    max-height: calc(100vh - 5rem);
+    margin-inline: -0.5rem;
+    overflow: auto;
+}
+
+.table table {
+    /* The lines of sticky cells do not follow them when borders are shared */
+    border-spacing: 0;
+    min-width: 100%;
+}
+
+.table th,
+.table td {
+    min-width: 4rem;
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    text-align: end;
+}
+
+/* Only words that are wider than this are cut */
+.table th span {
+    display: block;
+    max-width: 7rem;
+    margin-inline-start: auto;
+    overflow-wrap: break-word;
+}
+
+.table thead > tr > * {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--background);
+    vertical-align: bottom;
+}
+
+.table tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    min-width: 3rem;
+    padding: 0;
+    background: var(--background);
+}
+
+.table thead > tr > :first-child {
+    z-index: 2;
+}
+
+.table tbody button {
+    width: 100%;
+    color: var(--dim);
+}
+
+.danger-text {
+    color: var(--negative);
+}
+
 .empty {
     padding: 2rem 1rem;
     color: var(--dim);

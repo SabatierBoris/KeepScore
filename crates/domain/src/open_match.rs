@@ -1,4 +1,4 @@
-use crate::{Entry, Match, Mode, PlayerNumber, Refusal, Score, Settings, Time};
+use crate::{Entry, Match, Mode, PlayerNumber, Refusal, Round, Score, Settings, Time};
 
 /// How long after a tap the next one still changes the same Entry.
 pub const MERGE_TIME: Time = 10_000;
@@ -109,11 +109,7 @@ impl OpenMatch {
 
     /// Sets a Player's score in the open Round of a Match in Round scoring, or clears it.
     pub fn set_in_round(&mut self, player: PlayerNumber, score: Option<Score>, now: Time) {
-        let scores = &mut self.current.open_round.scores;
-        match score {
-            Some(score) => scores.insert(player, score),
-            None => scores.remove(&player),
-        };
+        self.current.open_round.set(player, score);
         // Like taps, fixed by setting it again
         self.before_last = None;
         self.last_changed = Some(player);
@@ -129,6 +125,24 @@ impl OpenMatch {
         let closed = std::mem::take(&mut self.current.open_round);
         self.current.rounds.push(closed);
         Ok(())
+    }
+
+    /// Replaces every score of a closed Round, given its place among [`Match::rounds`].
+    pub fn correct_round(&mut self, place: usize, round: Round, now: Time) -> Result<(), Refusal> {
+        if round.count() == 0 {
+            return Err(Refusal::EmptyRound);
+        }
+        if self.current.rounds[place] != round {
+            self.remember(now);
+            self.current.rounds[place] = round;
+        }
+        Ok(())
+    }
+
+    /// Deletes a closed Round, given its place among [`Match::rounds`].
+    pub fn delete_round(&mut self, place: usize, now: Time) {
+        self.remember(now);
+        self.current.rounds.remove(place);
     }
 
     /// Replaces the amount of an Entry, given its place among [`Match::entries`].
