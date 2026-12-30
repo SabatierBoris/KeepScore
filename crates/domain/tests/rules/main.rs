@@ -8,6 +8,7 @@ mod new_match;
 mod ranking;
 mod restore;
 mod saver;
+mod settings;
 
 use domain::{Match, Name, NewMatch, OpenMatch, PlayerNumber, Score};
 
@@ -27,7 +28,7 @@ pub fn score(points: i64) -> Score {
 /// A Match between unnamed Players.
 pub fn match_of(players: usize) -> OpenMatch {
     let new = NewMatch {
-        game: None,
+        settings: Default::default(),
         players: vec![None; players],
     };
     OpenMatch::new(Match::new(ID.into(), new, NOW).unwrap())

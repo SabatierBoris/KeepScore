@@ -9,7 +9,7 @@ fn the_last_changed_match_comes_first() {
         Match::new(
             id.into(),
             NewMatch {
-                game: None,
+                settings: Default::default(),
                 players,
             },
             time,

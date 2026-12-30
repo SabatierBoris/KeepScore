@@ -2,7 +2,10 @@
 
 use std::{fs, path::PathBuf};
 
-use domain::{Listing, Match, MatchStorage, Name, NewMatch, OpenMatch, Score, UnreadableReason};
+use domain::{
+    Listing, Match, MatchStorage, Name, NewMatch, OpenMatch, Score, Settings, UnreadableReason,
+    Winner,
+};
 use storage::MatchFolder;
 use tempfile::TempDir;
 
@@ -51,7 +54,11 @@ impl Folder {
 
 fn played() -> Match {
     let new = NewMatch {
-        game: Name::new("Carcassonne").unwrap(),
+        settings: Settings {
+            game: Name::new("Carcassonne").unwrap(),
+            winner: Winner::Lowest,
+            starting_score: Score::from_hundredths(-50).unwrap(),
+        },
         players: vec![Name::new("Chloé \"C\"").unwrap(), None],
     };
     let mut open = OpenMatch::new(Match::new(0xabc.into(), new, NOW).unwrap());

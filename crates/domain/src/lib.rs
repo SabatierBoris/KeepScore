@@ -12,6 +12,7 @@ mod player;
 mod refusal;
 mod restore;
 mod saver;
+mod settings;
 
 pub use a_match::{Entry, HistoryLine, Match, NewMatch, Time};
 pub use colour::PlayerColour;
@@ -23,3 +24,4 @@ pub use player::{Name, Player, PlayerNumber};
 pub use refusal::Refusal;
 pub use restore::{BrokenRule, SavedEntry, SavedMatch, SavedPlayer};
 pub use saver::Saver;
+pub use settings::{Settings, Winner};
